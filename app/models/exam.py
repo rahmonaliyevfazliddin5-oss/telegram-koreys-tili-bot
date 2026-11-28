@@ -45,7 +45,7 @@ class ExamGrade(Base):
     student = relationship("Student", back_populates="exam_grades")
 
     __table_args__ = (
-        CheckConstraint("value >= 1 AND value <= 5", name="ck_exam_grades_value"),
+        CheckConstraint("value >= 0 AND value <= 100", name="ck_exam_grades_value"),
         CheckConstraint("(modifier IN ('plus', 'minus')) OR (modifier IS NULL)", name="ck_exam_grades_modifier"),
         UniqueConstraint("exam_id", "student_id", name="uq_exam_grades_exam_student"),
         Index("ix_exam_grades_student_id", "student_id"),

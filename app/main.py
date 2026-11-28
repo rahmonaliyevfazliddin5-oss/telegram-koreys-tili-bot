@@ -105,6 +105,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                     )
 
             # Imtihon va 33 ta o'quvchi natijalarini kiritish
+            try:
+                await conn.execute(text("ALTER TABLE exam_grades DROP CONSTRAINT IF EXISTS ck_exam_grades_value;"))
+                await conn.execute(text("ALTER TABLE exam_grades ADD CONSTRAINT ck_exam_grades_value CHECK (value >= 0 AND value <= 100);"))
+            except Exception:
+                pass
+
             exam_check = await conn.execute(
                 text("SELECT id FROM exams WHERE name = 'To''g''ri javoblar testi' OR name = 'Test imtihoni' ORDER BY id DESC LIMIT 1")
             )

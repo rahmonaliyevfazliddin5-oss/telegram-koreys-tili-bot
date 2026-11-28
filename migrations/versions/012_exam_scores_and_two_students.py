@@ -47,6 +47,9 @@ def upgrade() -> None:
         now = datetime.now(timezone.utc)
         exam_date = date(2026, 11, 28)
 
+        conn.execute(sa.text("ALTER TABLE exam_grades DROP CONSTRAINT IF EXISTS ck_exam_grades_value"))
+        conn.execute(sa.text("ALTER TABLE exam_grades ADD CONSTRAINT ck_exam_grades_value CHECK (value >= 0 AND value <= 100)"))
+
         # 2. Check or create Exam
         check_exam = conn.execute(
             sa.text("SELECT id FROM exams WHERE name = 'To''g''ri javoblar testi' OR name = 'Test imtihoni' ORDER BY id DESC LIMIT 1")

@@ -52,7 +52,7 @@ class ExamResponse(BaseModel):
 
 class ExamGradeItem(BaseModel):
     student_id: int
-    value: Optional[int] = Field(None, ge=1, le=5)
+    value: Optional[int] = Field(None, ge=0, le=100)
     modifier: Optional[str] = Field(None, pattern="^(plus|minus)$")
 
     @model_validator(mode="after")
