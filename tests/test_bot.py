@@ -112,12 +112,13 @@ def test_user_keyboards():
 
     main_kb = get_main_menu_keyboard("uz", ["Qo'shimcha"])
     texts = [btn.text for row in main_kb.keyboard for btn in row]
-    assert "Reyting" in texts
-    assert "O'quvchilar" in texts
-    assert "Davomat" in texts
+    assert "Mini ilova" in texts
     assert "O'qituvchi haqida" in texts
     assert "Bog'lanish" in texts
     assert "Qo'shimcha" in texts
+    assert "Reyting" not in texts
+    assert "Davomat" not in texts
+    assert "O'quvchilar" not in texts
 
     std_kb = get_students_pagination_keyboard(current_page=2, total_pages=5)
     assert len(std_kb.inline_keyboard[0]) == 2

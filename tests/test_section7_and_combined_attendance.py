@@ -57,11 +57,11 @@ def test_lesson_completed_cutoff_times():
     """2. 1-dars 12:00, 2-dars 20:00 cutoff tekshiruvi: 19:59 da yakunlanmagan, 20:00 da yakunlangan."""
     d = date(2026, 11, 20)
     
-    # 1-dars
-    dt_1159 = datetime(2026, 11, 20, 11, 59, tzinfo=TASHKENT_TZ)
-    dt_1200 = datetime(2026, 11, 20, 12, 0, tzinfo=TASHKENT_TZ)
-    assert not is_lesson_completed(d, 1, dt_1159)
-    assert is_lesson_completed(d, 1, dt_1200)
+    # 1-dars (07:00 dan 13:00 gacha uzaytirilgan)
+    dt_1259 = datetime(2026, 11, 20, 12, 59, tzinfo=TASHKENT_TZ)
+    dt_1300 = datetime(2026, 11, 20, 13, 0, tzinfo=TASHKENT_TZ)
+    assert not is_lesson_completed(d, 1, dt_1259)
+    assert is_lesson_completed(d, 1, dt_1300)
 
     # 2-dars
     dt_1959 = datetime(2026, 11, 20, 19, 59, tzinfo=TASHKENT_TZ)

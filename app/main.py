@@ -83,13 +83,15 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             )
             new_st_list = [
                 ("Bunyodbek", "Rustamov", "8"),
-                ("Asadbek", "Isaqov", None),
+                ("Asadbek", "Isaqov", "8"),
                 ("Ruqiyaxon", "Soyibjanova", "9"),
                 ("Biloliddin", "Axmadov", "9"),
                 ("Abdulaziz", "Abduganiyev", "10"),
                 ("Nurillo", "Toshtemirov", "10"),
                 ("Elbek", "Gʻofurov", "10"),
                 ("Abdushukur", "Toshpoʻlatov", "9"),
+                ("H", "Jurayev", "9"),
+                ("A", "Seytnazarov", "10"),
             ]
             for fn, ln, gr in new_st_list:
                 res = await conn.execute(
@@ -101,6 +103,93 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                         text("INSERT INTO students (first_name, last_name, grade, created_at) VALUES (:fn, :ln, :gr, NOW())"),
                         {"fn": fn, "ln": ln, "gr": gr}
                     )
+
+            # Imtihon va 33 ta o'quvchi natijalarini kiritish
+            exam_check = await conn.execute(
+                text("SELECT id FROM exams WHERE name = 'To''g''ri javoblar testi' OR name = 'Test imtihoni' ORDER BY id DESC LIMIT 1")
+            )
+            exam_row = exam_check.fetchone()
+            if exam_row:
+                seeded_exam_id = exam_row[0]
+            else:
+                ex_res = await conn.execute(
+                    text(
+                        "INSERT INTO exams (date, lesson_no, name, topic, created_at) "
+                        "VALUES (CURRENT_DATE, 1, 'To''g''ri javoblar testi', 'Imtihon test savollari natijalari', NOW()) "
+                        "RETURNING id"
+                    )
+                )
+                seeded_exam_id = ex_res.scalar()
+
+            exam_scores = [
+                ("Isaqov", "Asadbek", 8),
+                ("Karimov", "Bexruzbek", 10),
+                ("Gʻofurov", "Elbek", 13),
+                ("Xakimov", "Bexruzbek", 11),
+                ("Rixsinboev", "Sardor", 15),
+                ("Ortiqaliyev", "Raxmatillo", 13),
+                ("Rustamov", "Bunyodbek", 6),
+                ("Yo‘ldashev", "Muxammadrizo", 23),
+                ("Jurayev", "H", 3),
+                ("Shavkatov", "Raxmatillo", 7),
+                ("Alimov", "Axrorbek", 0),
+                ("Ko‘charov", "Yashinbek", 14),
+                ("Abdumalikov", "Ilmiddin", 12),
+                ("Xudoynazarov", "Baxtiyorjon", 23),
+                ("Ibrohimov", "Dovutbek", 25),
+                ("Maxmudov", "Azamatjon", 22),
+                ("Axmedov", "Javoxir", 12),
+                ("Inomova", "Umidaxon", 25),
+                ("Egamberdiyev", "Inomjon", 5),
+                ("Maxmudov", "Faxriddin", 21),
+                ("Tilaganboyev", "Og‘abek", 21),
+                ("Abdunabiyev", "Boburjon", 23),
+                ("Toshpoʻlatov", "Abdushukur", 24),
+                ("Nematjonov", "Xasanxon", 21),
+                ("Soyibjanova", "Ruqiyaxon", 25),
+                ("Shohobiddinova", "Farangiz", 22),
+                ("Tojiboev", "Islombek", 15),
+                ("Mo‘ydinova", "Farzona", 25),
+                ("Ergashev", "Nuriddin", 21),
+                ("Umaraliyev", "Umar Ali", 25),
+                ("Odiljonov", "Biloliddin", 13),
+                ("Toshtemirov", "Nurillo", 10),
+                ("Seytnazarov", "A", 19),
+            ]
+
+            for ln, fn, sc in exam_scores:
+                st_res = await conn.execute(
+                    text("SELECT id FROM students WHERE last_name = :ln AND first_name = :fn LIMIT 1"),
+                    {"ln": ln, "fn": fn}
+                )
+                st_row = st_res.fetchone()
+                if not st_row:
+                    st_res = await conn.execute(
+                        text("SELECT id FROM students WHERE last_name = :ln OR first_name = :fn LIMIT 1"),
+                        {"ln": ln, "fn": fn}
+                    )
+                    st_row = st_res.fetchone()
+
+                if st_row:
+                    std_id = st_row[0]
+                    eg_check = await conn.execute(
+                        text("SELECT id FROM exam_grades WHERE exam_id = :eid AND student_id = :sid"),
+                        {"eid": seeded_exam_id, "sid": std_id}
+                    )
+                    eg_row = eg_check.fetchone()
+                    if eg_row:
+                        await conn.execute(
+                            text("UPDATE exam_grades SET value = :val WHERE id = :gid"),
+                            {"val": sc, "gid": eg_row[0]}
+                        )
+                    else:
+                        await conn.execute(
+                            text(
+                                "INSERT INTO exam_grades (exam_id, student_id, value, modifier, created_at) "
+                                "VALUES (:eid, :sid, :val, NULL, NOW())"
+                            ),
+                            {"eid": seeded_exam_id, "sid": std_id, "val": sc}
+                        )
         except Exception:
             pass
     logger.info("PostgreSQL ulanishi muvaffaqiyatli.")

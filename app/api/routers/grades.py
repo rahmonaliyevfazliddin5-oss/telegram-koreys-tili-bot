@@ -160,42 +160,45 @@ async def bulk_save_grades(
     """
     now = get_tashkent_now()
     today = now.date()
+    target_date = payload.date if payload.date is not None else today
 
-    if payload.date != today:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Faqat bugungi kun uchun baho saqlash mumkin"
-        )
-
-    if is_weekend(today):
+    if is_weekend(target_date):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Dam olish kunida baholash taqiqlangan"
         )
 
-    if not is_lesson_window_open(payload.lesson, today, now.time(), now=now):
+    if not is_lesson_window_open(payload.lesson, target_date, now.time(), now=now):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Dars oynasi yopiq yoki dam olish kuni"
+            detail=f"{payload.lesson}-dars oynasi yopiq yoki dam olish kuni"
         )
 
-    # Dars mavzusi tekshiruvi (Dars boshlangan bo'lishi shart!)
+    # Dars mavzusi tekshiruvi / avtomatik yaratish
     lesson_stmt = select(Lesson).where(
         and_(
-            Lesson.date == today,
+            Lesson.date == target_date,
             Lesson.lesson_no == payload.lesson
         )
     )
     lesson_res = await db.execute(lesson_stmt)
     lesson_obj = lesson_res.scalar_one_or_none()
-    if not lesson_obj or not lesson_obj.topic:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Avval dars mavzusini kiriting"
+    if not lesson_obj:
+        default_topic = f"{payload.lesson}-dars"
+        lesson_obj = Lesson(
+            date=target_date,
+            lesson_no=payload.lesson,
+            topic=default_topic,
+            homework=payload.homework,
+            started_at=now
         )
-
-    if payload.homework is not None:
-        lesson_obj.homework = payload.homework
+        db.add(lesson_obj)
+        await db.flush()
+    else:
+        if not lesson_obj.topic:
+            lesson_obj.topic = f"{payload.lesson}-dars"
+        if payload.homework is not None:
+            lesson_obj.homework = payload.homework
 
     items = payload.items or []
 
@@ -253,7 +256,7 @@ async def bulk_save_grades(
         stmt = select(Grade).where(
             and_(
                 Grade.student_id == item.student_id,
-                Grade.date == today,
+                Grade.date == target_date,
                 Grade.lesson_no == payload.lesson
             )
         )
@@ -265,7 +268,7 @@ async def bulk_save_grades(
             else:
                 db.add(Grade(
                     student_id=item.student_id,
-                    date=today,
+                    date=target_date,
                     lesson_no=payload.lesson,
                     value=item.value,
                     created_at=now
@@ -277,7 +280,7 @@ async def bulk_save_grades(
         att_stmt = select(AttendanceMark).where(
             and_(
                 AttendanceMark.student_id == item.student_id,
-                AttendanceMark.date == today,
+                AttendanceMark.date == target_date,
                 AttendanceMark.lesson_no == payload.lesson
             )
         )
@@ -290,7 +293,7 @@ async def bulk_save_grades(
             else:
                 db.add(AttendanceMark(
                     student_id=item.student_id,
-                    date=today,
+                    date=target_date,
                     lesson_no=payload.lesson,
                     status="late",
                     late_minutes=item.late_minutes,
@@ -304,7 +307,7 @@ async def bulk_save_grades(
                 else:
                     db.add(AttendanceMark(
                         student_id=item.student_id,
-                        date=today,
+                        date=target_date,
                         lesson_no=payload.lesson,
                         status="present",
                         late_minutes=None,

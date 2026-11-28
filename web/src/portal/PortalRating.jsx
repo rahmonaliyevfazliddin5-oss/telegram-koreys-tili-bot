@@ -1,30 +1,46 @@
 import { useState, useEffect } from "preact/hooks";
-import { fetchPortalLeaderboard } from "./portalApi.js";
+import { fetchPortalLeaderboard, fetchPortalLatestExam } from "./portalApi.js";
 import { PortalPodium } from "./PortalPodium.jsx";
 import { PortalStudentDetail } from "./PortalStudentDetail.jsx";
 
 export function PortalRating() {
+  const [activeTab, setActiveTab] = useState("leaderboard"); // leaderboard, exam
   const [students, setStudents] = useState([]);
+  const [latestExam, setLatestExam] = useState(null);
+  const [showAllExamStudents, setShowAllExamStudents] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState(null);
 
   useEffect(() => {
-    loadLeaderboard();
-  }, []);
+    loadData();
+  }, [activeTab]);
 
-  const loadLeaderboard = () => {
+  const loadData = () => {
     setLoading(true);
-    fetchPortalLeaderboard()
-      .then((data) => {
-        setStudents(data.students || []);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message || "Reytingni yuklab bo'lmadi");
-        setLoading(false);
-      });
+    setError(null);
+    if (activeTab === "leaderboard") {
+      fetchPortalLeaderboard()
+        .then((data) => {
+          setStudents(data.students || []);
+          setLoading(false);
+        })
+        .catch((err) => {
+          setError(err.message || "Reytingni yuklab bo'lmadi");
+          setLoading(false);
+        });
+    } else {
+      fetchPortalLatestExam()
+        .then((data) => {
+          setLatestExam(data);
+          setLoading(false);
+        })
+        .catch((err) => {
+          setError(err.message || "Imtihon natijalarini yuklab bo'lmadi");
+          setLoading(false);
+        });
+    }
   };
 
   const filteredStudents = students.filter((s) => {
@@ -34,10 +50,67 @@ export function PortalRating() {
     return fullName.includes(q);
   });
 
+  const filteredExamStudents = (latestExam?.students || []).filter((s) => {
+    if (!search.trim()) return true;
+    const q = search.toLowerCase();
+    const fullName = `${s.first_name} ${s.last_name || ""} ${s.grade || ""}`.toLowerCase();
+    return fullName.includes(q);
+  });
+
   const topThree = students.slice(0, 3);
+  const topFourExam = latestExam?.podium || [];
 
   return (
     <div>
+      {/* Tab Switcher: Umumiy reyting va Imtihon natijalari */}
+      <div style={{
+        display: "flex",
+        background: "#F3E8E9",
+        padding: "4px",
+        borderRadius: "12px",
+        marginBottom: "14px",
+        gap: "4px"
+      }}>
+        <button
+          type="button"
+          onClick={() => { setActiveTab("leaderboard"); setSearch(""); }}
+          style={{
+            flex: 1,
+            padding: "9px 12px",
+            border: "none",
+            borderRadius: "9px",
+            fontSize: "13px",
+            fontWeight: "700",
+            cursor: "pointer",
+            background: activeTab === "leaderboard" ? "#FFFFFF" : "transparent",
+            color: activeTab === "leaderboard" ? "#E4002B" : "#6B7280",
+            boxShadow: activeTab === "leaderboard" ? "0 2px 6px rgba(0,0,0,0.06)" : "none",
+            transition: "all 0.15s ease"
+          }}
+        >
+          Umumiy reyting
+        </button>
+        <button
+          type="button"
+          onClick={() => { setActiveTab("exam"); setSearch(""); }}
+          style={{
+            flex: 1,
+            padding: "9px 12px",
+            border: "none",
+            borderRadius: "9px",
+            fontSize: "13px",
+            fontWeight: "700",
+            cursor: "pointer",
+            background: activeTab === "exam" ? "#FFFFFF" : "transparent",
+            color: activeTab === "exam" ? "#E4002B" : "#6B7280",
+            boxShadow: activeTab === "exam" ? "0 2px 6px rgba(0,0,0,0.06)" : "none",
+            transition: "all 0.15s ease"
+          }}
+        >
+          Imtihon natijalari
+        </button>
+      </div>
+
       {/* Search Bar */}
       <div class="portal-search-box">
         <svg class="portal-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -55,18 +128,20 @@ export function PortalRating() {
 
       {loading ? (
         <div style={{ textAlign: "center", padding: "50px 0", color: "#94A3B8" }}>
-          Reyting yuklanmoqda...
+          Yuklanmoqda...
         </div>
       ) : error ? (
         <div style={{ textAlign: "center", padding: "40px 0", color: "#EF4444" }}>
           {error}
         </div>
-      ) : (
+      ) : activeTab === "leaderboard" ? (
         <div>
           {/* Top 3 Podium (agar qidiruv bo'sh bo'lsa) */}
           {!search.trim() && topThree.length > 0 && (
             <PortalPodium
               topStudents={topThree}
+              title="Yetakchilar (Top 3)"
+              scoreLabel="Jami ballar"
               onSelectStudent={(s) => setSelectedStudentId(s.id)}
             />
           )}
@@ -113,6 +188,108 @@ export function PortalRating() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        /* Imtihon natijalari tab */
+        <div>
+          {/* Exam info badge */}
+          {latestExam && (
+            <div style={{
+              background: "#FFFFFF",
+              border: "1px solid #F3E8E9",
+              borderRadius: "14px",
+              padding: "12px 16px",
+              marginBottom: "14px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center"
+            }}>
+              <div>
+                <div style={{ fontSize: "14px", fontWeight: "700", color: "#1F1F2E" }}>
+                  {latestExam.name}
+                </div>
+                <div style={{ fontSize: "11px", color: "#6B7280", marginTop: "2px" }}>
+                  Sana: {latestExam.date} • {latestExam.total_participants} nafar o'quvchi
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAllExamStudents(!showAllExamStudents)}
+                style={{
+                  background: showAllExamStudents ? "#E4002B" : "#F3E8E9",
+                  color: showAllExamStudents ? "#FFFFFF" : "#1F1F2E",
+                  border: "none",
+                  borderRadius: "8px",
+                  padding: "6px 12px",
+                  fontSize: "12px",
+                  fontWeight: "700",
+                  cursor: "pointer"
+                }}
+              >
+                Umumiy ko'rish
+              </button>
+            </div>
+          )}
+
+          {/* Top 4 Podium */}
+          {!search.trim() && topFourExam.length > 0 && (
+            <PortalPodium
+              topStudents={topFourExam}
+              title="Imtihon Yetakchilari (1, 2, 3, 4)"
+              scoreLabel="To'g'ri javoblar"
+              onSelectStudent={(s) => setSelectedStudentId(s.id)}
+            />
+          )}
+
+          {/* Barcha o'quvchilar ro'yxati (Umumiy ko'rish) */}
+          {showAllExamStudents && (
+            <div>
+              <div class="portal-card-header" style={{ marginTop: "12px" }}>
+                <h3 class="portal-card-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E4002B" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  Barcha natijalar ({filteredExamStudents.length})
+                </h3>
+              </div>
+
+              {filteredExamStudents.length === 0 ? (
+                <div style={{ textAlign: "center", padding: "30px 0", color: "#64748B" }}>
+                  Natijalar mavjud emas
+                </div>
+              ) : (
+                <div>
+                  {filteredExamStudents.map((st) => (
+                    <div
+                      key={st.id}
+                      class="portal-list-item"
+                      onClick={() => setSelectedStudentId(st.id)}
+                    >
+                      <div class="portal-item-left">
+                        <div class={`portal-rank-num ${st.rank <= 4 ? "top-rank" : ""}`}>
+                          {st.rank}
+                        </div>
+                        <div>
+                          <div class="portal-item-name">
+                            {st.first_name} {st.last_name || ""}
+                          </div>
+                          <div class="portal-item-sub">
+                            {st.grade || "Sinf belgilanmagan"}
+                          </div>
+                        </div>
+                      </div>
+                      <div class="portal-item-right">
+                        <div class="portal-score-pill" style={{ background: "#EFF6FF", color: "#1D4ED8" }}>
+                          {st.score} ta to'g'ri
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>

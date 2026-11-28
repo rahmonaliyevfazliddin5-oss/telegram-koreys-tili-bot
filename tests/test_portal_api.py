@@ -11,6 +11,7 @@ from app.main import app
 from app.database import get_db
 from app.redis import get_redis
 from app.models.student import Student
+from app.models.exam import Exam
 
 
 @pytest.mark.asyncio
@@ -45,13 +46,31 @@ async def test_portal_endpoints_access_and_privacy():
             mock_stats.return_value = {1: {"absences": 1, "lates": 0}, 2: {"absences": 0, "lates": 1}}
             mock_std_stats.return_value = {"absences": 1, "lates": 0}
 
+            fake_exam = Exam(
+                id=1,
+                date=datetime.now(timezone.utc).date(),
+                lesson_no=1,
+                name="Oraliq test",
+                topic="1-bob",
+                created_at=datetime.now(timezone.utc)
+            )
+
             # Setup mock_db execute returns
-            mock_scalar_result = MagicMock()
-            mock_scalar_result.scalars.return_value.all.return_value = []
-            mock_scalar_result.all.return_value = []
-            mock_scalar_result.scalar_one.return_value = 10
-            mock_scalar_result.scalar_one_or_none.return_value = fake_student
-            mock_db.execute.return_value = mock_scalar_result
+            async def mock_exec(stmt):
+                res = MagicMock()
+                s = str(stmt).lower()
+                res.scalars.return_value.all.return_value = []
+                res.all.return_value = []
+                res.scalar_one.return_value = 10
+                if "exams" in s:
+                    res.scalar_one_or_none.return_value = fake_exam
+                elif "students" in s:
+                    res.scalar_one_or_none.return_value = fake_student
+                else:
+                    res.scalar_one_or_none.return_value = None
+                return res
+
+            mock_db.execute.side_effect = mock_exec
 
             async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
                 # 1. /api/portal/me -> returns is_admin: False for unauth user
@@ -100,5 +119,12 @@ async def test_portal_endpoints_access_and_privacy():
                 tch_data = res_tch.json()
                 assert "Sohibqiron 245" in tch_data["location"]
                 assert "TOPIK" in tch_data["directions"]
+
+                # 7. Latest exam (No auth required, podium & students)
+                res_ex = await client.get("/api/portal/latest-exam")
+                assert res_ex.status_code == 200
+                ex_data = res_ex.json()
+                assert "podium" in ex_data
+                assert "students" in ex_data
     finally:
         app.dependency_overrides.clear()

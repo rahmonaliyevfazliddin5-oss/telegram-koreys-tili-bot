@@ -76,13 +76,13 @@ def test_lesson_windows():
         mock_now.return_value = datetime(2026, 11, 20, 10, 30, tzinfo=TASHKENT_TZ)
         assert is_lesson_window_open(1, test_date, time(10, 30)) is True
 
-        # 11:59: ochiq
-        mock_now.return_value = datetime(2026, 11, 20, 11, 59, tzinfo=TASHKENT_TZ)
-        assert is_lesson_window_open(1, test_date, time(11, 59)) is True
+        # 12:59: ochiq (1-dars 07:00 dan 13:00 gacha uzaytirilgan)
+        mock_now.return_value = datetime(2026, 11, 20, 12, 59, tzinfo=TASHKENT_TZ)
+        assert is_lesson_window_open(1, test_date, time(12, 59)) is True
 
-        # 12:00: yopiq (tugash kiritilmagan: 12:00:00 dan boshlab yopiq)
-        mock_now.return_value = datetime(2026, 11, 20, 12, 0, tzinfo=TASHKENT_TZ)
-        assert is_lesson_window_open(1, test_date, time(12, 0)) is False
+        # 13:00: yopiq (13:00:00 dan boshlab yopiq)
+        mock_now.return_value = datetime(2026, 11, 20, 13, 0, tzinfo=TASHKENT_TZ)
+        assert is_lesson_window_open(1, test_date, time(13, 0)) is False
 
         # 2-dars: 15:30 - 20:00
         # 15:29: yopiq

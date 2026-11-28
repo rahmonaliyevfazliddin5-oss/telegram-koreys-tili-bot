@@ -97,6 +97,28 @@ class PortalStudentDetailResponse(BaseModel):
     recent_grades: List[PortalGradeItem] = []
     recent_exams: List[PortalExamItem] = []
     teacher_notes: List[PortalTeacherNote] = []
+    latest_exam_name: Optional[str] = None
+    latest_exam_score: Optional[int] = None
+
+
+class PortalExamRankItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    rank: int
+    first_name: str
+    last_name: Optional[str] = None
+    grade: Optional[str] = None
+    score: int
+
+
+class PortalLatestExamResponse(BaseModel):
+    id: Optional[int] = None
+    name: str
+    topic: Optional[str] = None
+    date: str
+    total_participants: int
+    podium: List[PortalExamRankItem]
+    students: List[PortalExamRankItem]
 
 
 class PortalTeacherResponse(BaseModel):

@@ -37,7 +37,9 @@ from app.schemas.portal import (
     PortalGradeItem,
     PortalExamItem,
     PortalTeacherNote,
-    PortalTeacherResponse
+    PortalTeacherResponse,
+    PortalExamRankItem,
+    PortalLatestExamResponse
 )
 
 logger = logging.getLogger(__name__)
@@ -369,6 +371,9 @@ async def get_portal_student_detail(
     absences_cnt = att_stats.get("absences", 0)
     attended_lessons_count = max(0, total_teacher_lessons - absences_cnt)
 
+    latest_exam_name = recent_exams[0].name if recent_exams else None
+    latest_exam_score = recent_exams[0].score if recent_exams else None
+
     return PortalStudentDetailResponse(
         id=student.id,
         first_name=student.first_name,
@@ -384,7 +389,75 @@ async def get_portal_student_detail(
         attended_lessons_count=attended_lessons_count,
         recent_grades=recent_grades,
         recent_exams=recent_exams,
-        teacher_notes=teacher_notes
+        teacher_notes=teacher_notes,
+        latest_exam_name=latest_exam_name,
+        latest_exam_score=latest_exam_score
+    )
+
+
+@router.get("/latest-exam", response_model=PortalLatestExamResponse)
+async def get_portal_latest_exam(
+    db: AsyncSession = Depends(get_db)
+):
+    """
+    Foydalanuvchilar va ota-onalar uchun eng so'nggi imtihon natijalari:
+    - 1, 2, 3, 4 podium o'rinlari
+    - Umumiy ko'rish uchun barcha qatnashgan o'quvchilar ro'yxati
+    """
+    stmt = select(Exam).order_by(Exam.date.desc(), Exam.id.desc()).limit(1)
+    res = await db.execute(stmt)
+    latest_exam = res.scalar_one_or_none()
+
+    if not latest_exam:
+        return PortalLatestExamResponse(
+            id=None,
+            name="Imtihon mavjud emas",
+            topic=None,
+            date=get_tashkent_now().date().isoformat(),
+            total_participants=0,
+            podium=[],
+            students=[]
+        )
+
+    # Imtihon baholari va o'quvchilar
+    grades_stmt = (
+        select(ExamGrade, Student)
+        .join(Student, ExamGrade.student_id == Student.id)
+        .where(ExamGrade.exam_id == latest_exam.id)
+        .order_by(
+            ExamGrade.value.desc(),
+            func.coalesce(func.nullif(Student.last_name, ""), Student.first_name).asc(),
+            Student.first_name.asc()
+        )
+    )
+    grades_res = await db.execute(grades_stmt)
+    rows = grades_res.all()
+
+    ranked_items: List[PortalExamRankItem] = []
+    current_rank = 1
+    for eg, st in rows:
+        ranked_items.append(
+            PortalExamRankItem(
+                id=st.id,
+                rank=current_rank,
+                first_name=st.first_name,
+                last_name=st.last_name,
+                grade=st.grade,
+                score=eg.value or 0
+            )
+        )
+        current_rank += 1
+
+    podium_items = ranked_items[:4]
+
+    return PortalLatestExamResponse(
+        id=latest_exam.id,
+        name=latest_exam.name,
+        topic=latest_exam.topic,
+        date=latest_exam.date.isoformat(),
+        total_participants=len(ranked_items),
+        podium=podium_items,
+        students=ranked_items
     )
 
 

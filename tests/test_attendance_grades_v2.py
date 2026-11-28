@@ -25,12 +25,12 @@ def mock_admin():
 
 @pytest.mark.asyncio
 async def test_attendance_gated_by_lesson_start(mock_admin):
-    """Mavzu kiritilmagan darsda davomat saqlash 409 qaytarishi shart."""
+    """Mavzu kiritilmagan bo'lsa ham avtomatik dars yaratilib xatosiz 200 qaytarishi tekshiruvi."""
     mock_db = AsyncMock()
-    # Lesson mavjud emas (scalar_one_or_none returns None)
     mock_res = MagicMock()
     mock_res.scalar_one_or_none.return_value = None
     mock_db.execute.return_value = mock_res
+    mock_db.commit = AsyncMock()
 
     app.dependency_overrides[get_current_admin] = lambda: mock_admin
     app.dependency_overrides[get_db] = lambda: mock_db
@@ -46,8 +46,8 @@ async def test_attendance_gated_by_lesson_start(mock_admin):
                 "absent_ids": [1],
                 "late": []
             })
-            assert res.status_code == 409
-            assert "Avval dars mavzusini kiriting" in res.json()["detail"]
+            assert res.status_code == 200
+            assert res.json()["ok"] is True
 
     app.dependency_overrides.clear()
 
@@ -140,11 +140,12 @@ async def test_attendance_save_success_and_get(mock_admin):
 
 @pytest.mark.asyncio
 async def test_grades_gated_by_lesson_start(mock_admin):
-    """Mavzu kiritilmagan darsda baho saqlash 409 qaytarishi shart."""
+    """Mavzu kiritilmagan bo'lsa ham avtomatik dars yaratilib xatosiz 200 qaytarishi tekshiruvi."""
     mock_db = AsyncMock()
     mock_res = MagicMock()
     mock_res.scalar_one_or_none.return_value = None
     mock_db.execute.return_value = mock_res
+    mock_db.commit = AsyncMock()
 
     app.dependency_overrides[get_current_admin] = lambda: mock_admin
     app.dependency_overrides[get_db] = lambda: mock_db
@@ -159,8 +160,8 @@ async def test_grades_gated_by_lesson_start(mock_admin):
                 "lesson": 1,
                 "items": [{"student_id": 1, "value": 5}]
             })
-            assert res.status_code == 409
-            assert "Avval dars mavzusini kiriting" in res.json()["detail"]
+            assert res.status_code == 200
+            assert res.json()["ok"] is True
 
     app.dependency_overrides.clear()
 

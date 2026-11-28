@@ -16,7 +16,7 @@ from app.schemas.exam import (
     ExamGradeStudentResponse,
     ExamGradesBulkRequest,
 )
-from app.services.time_service import get_tashkent_now, is_weekend, is_lesson_window_open
+from app.services.time_service import get_tashkent_now, is_weekend, is_exam_window_open
 from app.services.cache_service import invalidate_all_caches
 
 router = APIRouter()
@@ -32,6 +32,11 @@ async def create_exam(
     now = get_tashkent_now()
     today = now.date()
     exam_date = payload.date if payload.date is not None else today
+    if isinstance(exam_date, str):
+        try:
+            exam_date = date.fromisoformat(exam_date)
+        except Exception:
+            exam_date = today
 
     if is_weekend(exam_date):
         raise HTTPException(
@@ -39,10 +44,10 @@ async def create_exam(
             detail="Dam olish kunida imtihon ochish taqiqlangan"
         )
 
-    if not is_lesson_window_open(payload.lesson_no, exam_date, now.time(), now=now):
+    if not is_exam_window_open(exam_date, now.time(), now=now):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"{payload.lesson_no}-dars oynasi yopiq, imtihon ochish taqiqlangan"
+            detail="Imtihon ochish oynasi yopiq (faqat 07:00-13:00 va 15:30-20:00 da ochiq)"
         )
 
     exam = Exam(
@@ -76,10 +81,10 @@ async def update_exam(
     if not exam:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Imtihon topilmadi")
 
-    if exam.date != today or is_weekend(today) or not is_lesson_window_open(exam.lesson_no, today, now.time(), now=now):
+    if exam.date != today or is_weekend(today) or not is_exam_window_open(exam.date, now.time(), now=now):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Dars oynasi yopilgan, imtihonni tahrirlash mumkin emas"
+            detail="Imtihon oynasi yopilgan, imtihonni tahrirlash mumkin emas"
         )
 
     if payload.name is not None:
@@ -170,10 +175,10 @@ async def save_exam_grades(
     if not exam:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Imtihon topilmadi")
 
-    if exam.date != today or is_weekend(today) or not is_lesson_window_open(exam.lesson_no, today, now.time(), now=now):
+    if exam.date != today or is_weekend(today) or not is_exam_window_open(today, now.time(), now=now):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Dars oynasi yopilgan, baholash mumkin emas"
+            detail="Imtihon oynasi yopilgan, baholash mumkin emas"
         )
 
     # Fetch existing grades

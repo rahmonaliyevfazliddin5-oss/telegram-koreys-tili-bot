@@ -1,11 +1,15 @@
-export function PortalPodium({ topStudents, onSelectStudent }) {
+export function PortalPodium({ topStudents, onSelectStudent, title = "Yetakchilar", scoreLabel = "Ballar" }) {
   if (!topStudents || topStudents.length === 0) return null;
 
   const medals = [
     { rank: 1, label: "1-o'rin", color: "#F59E0B", bg: "#FEF3C7", border: "#FCD34D" },
     { rank: 2, label: "2-o'rin", color: "#64748B", bg: "#F1F5F9", border: "#CBD5E1" },
-    { rank: 3, label: "3-o'rin", color: "#B45309", bg: "#FFEDD5", border: "#FDBA74" }
+    { rank: 3, label: "3-o'rin", color: "#B45309", bg: "#FFEDD5", border: "#FDBA74" },
+    { rank: 4, label: "4-o'rin", color: "#2563EB", bg: "#EFF6FF", border: "#BFDBFE" }
   ];
+
+  const defaultTitle = topStudents.length === 4 ? "Yetakchilar (Top 4)" : `Yetakchilar (Top ${topStudents.length})`;
+  const displayTitle = title || defaultTitle;
 
   return (
     <div style={{
@@ -25,16 +29,17 @@ export function PortalPodium({ topStudents, onSelectStudent }) {
         borderBottom: "1px solid #F3E8E9"
       }}>
         <div style={{ fontSize: "13px", fontWeight: "700", color: "#1F1F2E", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-          Yetakchilar (Top 3)
+          {displayTitle}
         </div>
         <div style={{ fontSize: "11px", color: "#6B7280" }}>
-          Jami ballar
+          {scoreLabel}
         </div>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
         {topStudents.map((st, idx) => {
-          const medal = medals[idx] || medals[2];
+          const medal = medals[idx] || medals[3];
+          const scoreVal = st.score !== undefined ? st.score : (st.total_score !== undefined ? st.total_score : 0);
           return (
             <div
               key={st.id}
@@ -91,7 +96,7 @@ export function PortalPodium({ topStudents, onSelectStudent }) {
                 marginLeft: "8px",
                 flexShrink: 0
               }}>
-                {st.total_score} ball
+                {scoreVal} ball
               </div>
             </div>
           );

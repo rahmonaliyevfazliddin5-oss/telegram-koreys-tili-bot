@@ -21,9 +21,6 @@ def get_language_keyboard() -> InlineKeyboardMarkup:
 
 
 def get_main_menu_keyboard(lang: str = "uz", resource_titles: Optional[List[str]] = None) -> ReplyKeyboardMarkup:
-    rating_text = get_text("rating_btn", lang)
-    students_text = get_text("students_btn", lang)
-    attendance_text = get_text("attendance_btn", lang)
     teacher_text = get_text("teacher_btn", lang)
     contact_text = get_text("contact_btn", lang)
     miniapp_text = get_text("user_miniapp_btn", lang)
@@ -31,9 +28,7 @@ def get_main_menu_keyboard(lang: str = "uz", resource_titles: Optional[List[str]
 
     keyboard = [
         [KeyboardButton(text=miniapp_text, web_app=WebAppInfo(url=portal_url))],
-        [KeyboardButton(text=rating_text), KeyboardButton(text=students_text)],
-        [KeyboardButton(text=attendance_text), KeyboardButton(text=teacher_text)],
-        [KeyboardButton(text=contact_text)]
+        [KeyboardButton(text=teacher_text), KeyboardButton(text=contact_text)]
     ]
 
     if resource_titles:
@@ -45,6 +40,23 @@ def get_main_menu_keyboard(lang: str = "uz", resource_titles: Optional[List[str]
         resize_keyboard=True,
         is_persistent=True
     )
+
+
+def get_exam_ranking_keyboard(is_all: bool = False, lang: str = "uz") -> InlineKeyboardMarkup:
+    portal_url = f"{settings.WEBAPP_URL}/app"
+    buttons = []
+    if is_all:
+        buttons.append([
+            InlineKeyboardButton(text="Top 4 ga qaytish", callback_data="exam_top")
+        ])
+    else:
+        buttons.append([
+            InlineKeyboardButton(text="Umumiy ko'rish", callback_data="exam_all")
+        ])
+    buttons.append([
+        InlineKeyboardButton(text="Mini App orqali ochish", web_app=WebAppInfo(url=portal_url))
+    ])
+    return InlineKeyboardMarkup(inline_keyboard=buttons)
 
 
 def get_portal_webapp_keyboard(lang: str = "uz") -> InlineKeyboardMarkup:

@@ -9,7 +9,7 @@ TASHKENT_TZ = zoneinfo.ZoneInfo("Asia/Tashkent")
 
 LESSON_1_TIME = time(7, 0)
 LESSON_1_START = time(7, 0)
-LESSON_1_END = time(12, 0)
+LESSON_1_END = time(13, 0)
 
 LESSON_2_TIME = time(15, 45)
 LESSON_2_START = time(15, 30)
@@ -69,6 +69,33 @@ def is_lesson_window_open(
     elif lesson == 2:
         return LESSON_2_START <= check_time < LESSON_2_END
     return False
+
+
+def is_exam_window_open(
+    target_date: Optional[date] = None,
+    target_time: Optional[time] = None,
+    now: Optional[datetime] = None
+) -> bool:
+    """
+    Imtihon ochish va baholash oynasini tekshiradi:
+    - 07:00 dan 13:00 gacha OCHIQ
+    - 15:30 dan 20:00 gacha OCHIQ
+    - Boshqa vaqtlarda YOPIQ
+    - Shanba va yakshanba kunlari YOPIQ
+    """
+    if is_force_open():
+        return True
+
+    current_now = now if now is not None else get_tashkent_now()
+    check_date = target_date if target_date is not None else current_now.date()
+    check_time = target_time if target_time is not None else current_now.time()
+
+    if check_date != current_now.date() or is_weekend(check_date):
+        return False
+
+    is_window_1 = LESSON_1_START <= check_time < LESSON_1_END
+    is_window_2 = LESSON_2_START <= check_time < LESSON_2_END
+    return is_window_1 or is_window_2
 
 
 def get_lesson_window_status(now: Optional[datetime] = None) -> Dict[str, Any]:

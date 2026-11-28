@@ -27,7 +27,8 @@ from app.bot.keyboards.user_kb import (
     get_rating_pagination_keyboard,
     get_portal_webapp_keyboard,
     get_attendance_lessons_keyboard,
-    get_attendance_back_keyboard
+    get_attendance_back_keyboard,
+    get_exam_ranking_keyboard
 )
 from app.services.rating_service import calculate_and_cache_rating
 from app.services.cache_service import get_cached_sources, set_cached_sources
@@ -582,6 +583,86 @@ async def show_contact(message: Message, lang: Optional[str] = None):
     )
     # Bosiladigan kontakt matni
     await message.answer(get_text("contact_details", user_lang))
+
+
+async def build_exam_ranking_text(is_all: bool = False) -> str:
+    async with async_session_maker() as session:
+        ex_stmt = select(Exam).order_by(Exam.date.desc(), Exam.id.desc()).limit(1)
+        ex_res = await session.execute(ex_stmt)
+        latest_exam = ex_res.scalar_one_or_none()
+
+        if not latest_exam:
+            return "Hozircha imtihon natijalari mavjud emas."
+
+        grades_stmt = (
+            select(ExamGrade, Student)
+            .join(Student, ExamGrade.student_id == Student.id)
+            .where(ExamGrade.exam_id == latest_exam.id)
+            .order_by(
+                ExamGrade.value.desc(),
+                func.coalesce(func.nullif(Student.last_name, ""), Student.first_name).asc(),
+                Student.first_name.asc()
+            )
+        )
+        grades_res = await session.execute(grades_stmt)
+        rows = grades_res.all()
+
+        if not rows:
+            return f"{latest_exam.name}\nSana: {latest_exam.date}\n\nNatijalar hali kiritilmagan."
+
+        lines = [
+            f"Imtihon natijalari: {latest_exam.name}",
+            f"Sana: {latest_exam.date}",
+            f"Qatnashganlar soni: {len(rows)}",
+            ""
+        ]
+
+        if not is_all:
+            lines.append("Yetakchilar (Top 1-4):")
+            for idx, (eg, st) in enumerate(rows[:4], 1):
+                name = f"{st.first_name} {st.last_name or ''}".strip()
+                grade_str = f" ({st.grade})" if st.grade else ""
+                lines.append(f"{idx}-o'rin: {name}{grade_str} - {eg.value} ta to'g'ri")
+            lines.append("")
+            lines.append("Barcha o'quvchilar natijasini ko'rish uchun 'Umumiy ko'rish' tugmasini bosing.")
+        else:
+            lines.append("Barcha natijalar ro'yxati:")
+            for idx, (eg, st) in enumerate(rows, 1):
+                name = f"{st.first_name} {st.last_name or ''}".strip()
+                grade_str = f" ({st.grade})" if st.grade else ""
+                lines.append(f"{idx}. {name}{grade_str} - {eg.value} ta to'g'ri")
+
+        return "\n".join(lines)
+
+
+@router.message(Command("imtihon"))
+@router.message(Command("exam"))
+async def show_exam_ranking(message: Message, lang: Optional[str] = None):
+    text = await build_exam_ranking_text(is_all=False)
+    kb = get_exam_ranking_keyboard(is_all=False, lang=lang or "uz")
+    await message.answer(text, reply_markup=kb)
+
+
+@router.callback_query(F.data == "exam_all")
+async def process_exam_all(callback: CallbackQuery, lang: Optional[str] = None):
+    text = await build_exam_ranking_text(is_all=True)
+    kb = get_exam_ranking_keyboard(is_all=True, lang=lang or "uz")
+    try:
+        await callback.message.edit_text(text, reply_markup=kb)
+    except Exception:
+        pass
+    await callback.answer()
+
+
+@router.callback_query(F.data == "exam_top")
+async def process_exam_top(callback: CallbackQuery, lang: Optional[str] = None):
+    text = await build_exam_ranking_text(is_all=False)
+    kb = get_exam_ranking_keyboard(is_all=False, lang=lang or "uz")
+    try:
+        await callback.message.edit_text(text, reply_markup=kb)
+    except Exception:
+        pass
+    await callback.answer()
 
 
 @router.message(F.text)

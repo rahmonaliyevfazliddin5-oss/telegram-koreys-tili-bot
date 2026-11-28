@@ -242,7 +242,7 @@ async def set_attendance(
             detail=f"{payload.lesson}-dars oynasi yopiq yoki dam olish kuni"
         )
 
-    # 4. Dars mavzusi tekshiruvi (Dars boshlangan bo'lishi shart!)
+    # 4. Dars mavzusi tekshiruvi / yaratish
     lesson_stmt = select(Lesson).where(
         and_(
             Lesson.date == today,
@@ -251,11 +251,18 @@ async def set_attendance(
     )
     lesson_res = await db.execute(lesson_stmt)
     lesson_obj = lesson_res.scalar_one_or_none()
-    if not lesson_obj or not lesson_obj.topic:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Avval dars mavzusini kiriting"
+    if not lesson_obj:
+        default_topic = f"{payload.lesson}-dars"
+        lesson_obj = Lesson(
+            date=today,
+            lesson_no=payload.lesson,
+            topic=default_topic,
+            started_at=now
         )
+        db.add(lesson_obj)
+        await db.flush()
+    elif not lesson_obj.topic:
+        lesson_obj.topic = f"{payload.lesson}-dars"
 
     # 5. Ommaviy saqlash
     # Unified absent_ids

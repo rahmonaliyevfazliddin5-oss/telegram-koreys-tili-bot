@@ -71,11 +71,12 @@ def test_checklist_late_display_formatting():
 
 @pytest.mark.asyncio
 async def test_checklist_topic_gated_attendance_and_grades():
-    """Dars mavzusi kiritilmagan bo'lsa, davomat va baholash 409 Conflict 'Avval dars mavzusini kiriting' qaytarishi."""
+    """Dars mavzusi avvaldan kiritilmagan bo'lsa ham avtomatik yaratilib, davomat va baholar muvaffaqiyatli saqlanadi."""
     mock_db = AsyncMock()
     mock_res = MagicMock()
     mock_res.scalar_one_or_none.return_value = None
     mock_db.execute.return_value = mock_res
+    mock_db.commit = AsyncMock()
 
     app.dependency_overrides[get_current_admin] = lambda: {"user_id": 12345, "first_name": "Admin"}
     app.dependency_overrides[get_db] = lambda: mock_db
@@ -93,8 +94,8 @@ async def test_checklist_topic_gated_attendance_and_grades():
                     "absent_ids": [],
                     "late": []
                 })
-                assert att_res.status_code == 409
-                assert "Avval dars mavzusini kiriting" in att_res.json()["detail"]
+                assert att_res.status_code == 200
+                assert att_res.json()["ok"] is True
 
                 grade_res = await client.put("/api/grades", json={
                     "date": "2026-11-20",
@@ -102,8 +103,8 @@ async def test_checklist_topic_gated_attendance_and_grades():
                     "kind": "daily",
                     "items": [{"student_id": 1, "value": 5}]
                 })
-                assert grade_res.status_code == 409
-                assert "Avval dars mavzusini kiriting" in grade_res.json()["detail"]
+                assert grade_res.status_code == 200
+                assert grade_res.json()["ok"] is True
     finally:
         app.dependency_overrides.clear()
 

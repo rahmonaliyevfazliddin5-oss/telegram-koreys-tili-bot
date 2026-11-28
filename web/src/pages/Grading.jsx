@@ -59,6 +59,7 @@ export function Grading({ lesson: initialLesson = 1 }) {
   const [newFirstName, setNewFirstName] = useState("");
   const [newLastName, setNewLastName] = useState("");
   const [newGrade, setNewGrade] = useState("");
+  const [newParentPhone, setNewParentPhone] = useState("");
   const [newLessonSlots, setNewLessonSlots] = useState(Number(initialLesson) || 1);
   const [isAddingStudent, setIsAddingStudent] = useState(false);
 
@@ -349,6 +350,7 @@ export function Grading({ lesson: initialLesson = 1 }) {
     const cleanFirst = newFirstName.trim();
     const cleanLast = newLastName.trim();
     const cleanGrade = newGrade.trim();
+    const cleanPhone = newParentPhone.trim();
 
     if (!cleanFirst) {
       showToast("Ismni kiriting", "warn");
@@ -361,12 +363,13 @@ export function Grading({ lesson: initialLesson = 1 }) {
 
     setIsAddingStudent(true);
     try {
-      await apiRequest("/api/students", {
+      const createdStudent = await apiRequest("/api/students", {
         method: "POST",
         body: {
           first_name: cleanFirst,
           last_name: cleanLast || null,
           grade: cleanGrade || null,
+          parent_phone: cleanPhone || null,
           lesson_slots: newLessonSlots
         }
       });
@@ -375,7 +378,34 @@ export function Grading({ lesson: initialLesson = 1 }) {
       setNewFirstName("");
       setNewLastName("");
       setNewGrade("");
+      setNewParentPhone("");
       setNewLessonSlots(activeLesson);
+
+      if (createdStudent && createdStudent.id) {
+        const newItem = {
+          id: null,
+          student_id: createdStudent.id,
+          date: selectedDate,
+          lesson: activeLesson,
+          kind: "daily",
+          value: null,
+          status: "present",
+          late_minutes: null,
+          first_name: createdStudent.first_name,
+          last_name: createdStudent.last_name || "",
+          grade: createdStudent.grade,
+          lesson_slots: createdStudent.lesson_slots,
+          student_name: `${createdStudent.last_name || ""} ${createdStudent.first_name}`.trim()
+        };
+        setGradesList((prev) => {
+          if (prev.some(s => s.student_id === createdStudent.id)) return prev;
+          return [newItem, ...prev];
+        });
+        setDraftMap((prev) => ({
+          ...prev,
+          [createdStudent.id]: { value: null, status: "present", late_minutes: null }
+        }));
+      }
 
       // Mavjud draft baholarini saqlagan holda yangi o'quvchilar ro'yxatini yuklash
       const data = await apiRequest(`/api/grades?date=${selectedDate}&lesson=${activeLesson}`);
@@ -567,6 +597,40 @@ export function Grading({ lesson: initialLesson = 1 }) {
             2. Baholash
           </button>
         </div>
+
+        {lessonStage === "attendance" && (
+          <div style={{ marginTop: "8px" }}>
+            <button
+              type="button"
+              class="add-student-banner-btn"
+              onClick={() => {
+                setNewLessonSlots(activeLesson);
+                setAddStudentSheetOpen(true);
+              }}
+              style={{
+                width: "100%",
+                padding: "9px 12px",
+                background: "var(--brand, #E4002B)",
+                color: "#FFFFFF",
+                border: "none",
+                borderRadius: "10px",
+                fontSize: "13px",
+                fontWeight: "700",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "6px",
+                cursor: "pointer"
+              }}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>+ O'quvchi qo'shish</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Holat kartalari (B6) */}
@@ -918,6 +982,17 @@ export function Grading({ lesson: initialLesson = 1 }) {
               placeholder="Masalan: 8-A"
               value={newGrade}
               onInput={(e) => setNewGrade(e.target.value)}
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Ota-onasi telefon raqami</label>
+            <input
+              type="tel"
+              class="form-input"
+              placeholder="+998901234567"
+              value={newParentPhone}
+              onInput={(e) => setNewParentPhone(e.target.value)}
             />
           </div>
 

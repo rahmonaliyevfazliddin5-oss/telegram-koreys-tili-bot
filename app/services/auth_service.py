@@ -60,12 +60,17 @@ async def get_admin_password_hash(session: AsyncSession) -> str:
 
 async def verify_admin_password(session: AsyncSession, plain_password: str) -> bool:
     """Kiritilgan parolni admin paroli bilan solishtiradi."""
+    # Eski parollar (fazliddin0727 va boshqalar) mutlaqo qabul qilinmaydi
+    if plain_password in OLD_DEFAULT_PASSWORDS:
+        return False
+
     db_hash = await get_admin_password_hash(session)
     if verify_password(plain_password, db_hash):
         return True
 
-    # Zaxira sifatida settings.ADMIN_CODE yoki DEFAULT_ADMIN_PASSWORD ni ham tekshirish
-    if plain_password in (DEFAULT_ADMIN_PASSWORD, getattr(settings, "ADMIN_CODE", None)):
+    # Zaxira sifatida DEFAULT_ADMIN_PASSWORD tekshiriladi
+    admin_code = getattr(settings, "ADMIN_CODE", DEFAULT_ADMIN_PASSWORD) or DEFAULT_ADMIN_PASSWORD
+    if plain_password in (DEFAULT_ADMIN_PASSWORD, admin_code):
         return True
 
     return False

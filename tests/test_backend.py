@@ -115,7 +115,7 @@ def test_students_seed_json_integrity():
     with open(json_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    assert len(data) == 53
+    assert len(data) == 55
     for item in data:
         assert "last_name" in item
         assert "first_name" in item
@@ -191,7 +191,9 @@ def test_added_eight_students_present_in_seed():
         "Abduganiyev Abdulaziz",
         "Toshtemirov Nurillo",
         "Gʻofurov Elbek",
-        "Toshpoʻlatov Abdushukur"
+        "Toshpoʻlatov Abdushukur",
+        "Jurayev H",
+        "Seytnazarov A"
     ]
 
     for expected in expected_students:

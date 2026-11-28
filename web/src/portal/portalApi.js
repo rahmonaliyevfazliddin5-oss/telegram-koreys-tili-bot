@@ -5,6 +5,12 @@ export async function fetchPortalLeaderboard() {
   return await res.json();
 }
 
+export async function fetchPortalLatestExam() {
+  const res = await fetch("/api/portal/latest-exam");
+  if (!res.ok) throw new Error("Imtihon natijalarini yuklashda xatolik");
+  return await res.json();
+}
+
 export async function fetchPortalAttendance(dateStr = null) {
   const url = dateStr ? `/api/portal/attendance?target_date=${dateStr}` : "/api/portal/attendance";
   const res = await fetch(url);

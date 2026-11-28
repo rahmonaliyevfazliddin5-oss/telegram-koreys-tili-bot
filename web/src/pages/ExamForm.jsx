@@ -38,7 +38,7 @@ export function ExamForm() {
       };
       await apiRequest("/api/exams", {
         method: "POST",
-        body: JSON.stringify(payload)
+        body: payload
       });
       showToast("Imtihon ochildi", "success");
       navigate("exam-list");

@@ -99,7 +99,7 @@ async def test_exam_creation_with_date(mock_admin):
     app.dependency_overrides[get_redis] = lambda: mock_redis
 
     with patch("app.api.routers.exams.is_weekend", return_value=False), \
-         patch("app.api.routers.exams.is_lesson_window_open", return_value=True):
+         patch("app.api.routers.exams.is_exam_window_open", return_value=True):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             res = await client.post("/api/exams", json={
                 "date": "2026-11-23",

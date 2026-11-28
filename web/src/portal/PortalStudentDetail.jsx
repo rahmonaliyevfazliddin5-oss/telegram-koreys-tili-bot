@@ -179,6 +179,39 @@ export function PortalStudentDetail({ studentId, onClose }) {
                 </div>
               </div>
 
+              {/* So'nggi imtihon ko'rsatkichi */}
+              {detail.latest_exam_score !== null && detail.latest_exam_score !== undefined && (
+                <div style={{
+                  background: "#EFF6FF",
+                  border: "1px solid #BFDBFE",
+                  borderRadius: "12px",
+                  padding: "10px 14px",
+                  marginBottom: "16px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between"
+                }}>
+                  <div>
+                    <div style={{ fontSize: "11px", color: "#1D4ED8", fontWeight: "700", textTransform: "uppercase" }}>
+                      So'nggi imtihon natijasi
+                    </div>
+                    <div style={{ fontSize: "13px", color: "#1F1F2E", fontWeight: "600", marginTop: "2px" }}>
+                      {detail.latest_exam_name || "Imtihon testi"}
+                    </div>
+                  </div>
+                  <div style={{
+                    fontSize: "16px",
+                    fontWeight: "800",
+                    color: "#1D4ED8",
+                    background: "#DBEAFE",
+                    padding: "4px 10px",
+                    borderRadius: "8px"
+                  }}>
+                    {detail.latest_exam_score} ta to'g'ri
+                  </div>
+                </div>
+              )}
+
               {/* Sub-tabs */}
               <div style={{ display: "flex", gap: "8px", marginBottom: "14px" }}>
                 <button

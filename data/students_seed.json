@@ -316,5 +316,17 @@
     "first_name": "Abdushukur",
     "grade": "9",
     "parent_phone": null
+  },
+  {
+    "last_name": "Jurayev",
+    "first_name": "H",
+    "grade": "9",
+    "parent_phone": null
+  },
+  {
+    "last_name": "Seytnazarov",
+    "first_name": "A",
+    "grade": "10",
+    "parent_phone": null
   }
 ]
