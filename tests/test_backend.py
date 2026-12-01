@@ -115,7 +115,7 @@ def test_students_seed_json_integrity():
     with open(json_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    assert len(data) == 55
+    assert len(data) == 45
     for item in data:
         assert "last_name" in item
         assert "first_name" in item
@@ -192,15 +192,32 @@ def test_added_eight_students_present_in_seed():
         "Toshtemirov Nurillo",
         "Gʻofurov Elbek",
         "Toshpoʻlatov Abdushukur",
-        "Jurayev H",
+        "Jo'rayev Humoyun",
         "Seytnazarov A"
     ]
 
     for expected in expected_students:
         assert any(expected in variant for variant in all_name_variants), f"{expected} not found in seed"
 
-    # Confirm Soibjonova is replaced by Soyibjanova
+    # Confirm Soibjonova is replaced by Soyibjanova and Jurayev H is replaced by Jo'rayev Humoyun
     assert not any("Soibjonova" in n for n in names), "Old Soibjonova should be renamed to Soyibjanova"
+    assert not any(s["last_name"] == "Jurayev" and s["first_name"] == "H" for s in students), "Old Jurayev H should be renamed to Jo'rayev Humoyun"
+
+    # Confirm the 10 removed students are not in seed
+    removed_checks = [
+        ("Aminov", "Olimjon"),
+        ("Karimov", "Bexruzbek"),
+        ("Muxammadiyev", "Muxammadjon"),
+        ("Mo‘minjonov", "Jumanazar"),
+        ("Mo‘minov", "Suxrobbek"),
+        ("Rixsitillayev", "Jaxongir"),
+        ("Tojiboev", "Islombek"),
+        ("To‘lqinov", "Alisherbek"),
+        ("Xamidullayev", "Akbarshox"),
+        ("Yo‘ldashev", "Sarvarbek"),
+    ]
+    for r_ln, r_fn in removed_checks:
+        assert not any(s.get("last_name") == r_ln and s["first_name"] == r_fn for s in students), f"{r_ln} {r_fn} should be removed"
 
 
 def test_attendance_keyboards():

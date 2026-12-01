@@ -76,11 +76,54 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             )
         except Exception:
             pass
-        # Yangi o'quvchilarni kiritish va Soibjonova -> Soyibjanova yangilash
+        # Yangi o'quvchilarni kiritish, Soibjonova -> Soyibjanova, Jurayev H -> Jo'rayev Humoyun va chetlatilgan 10 o'quvchini o'chirish
         try:
             await conn.execute(
                 text("UPDATE students SET last_name = 'Soyibjanova' WHERE last_name = 'Soibjonova' AND first_name = 'Ruqiyaxon'")
             )
+            # Jurayev H -> Jo'rayev Humoyun
+            humoyun_exists = (await conn.execute(
+                text("SELECT id FROM students WHERE last_name = 'Jo''rayev' AND first_name = 'Humoyun' LIMIT 1")
+            )).fetchone()
+            if not humoyun_exists:
+                await conn.execute(
+                    text(
+                        "UPDATE students SET last_name = 'Jo''rayev', first_name = 'Humoyun' "
+                        "WHERE last_name IN ('Jurayev', 'Joreyev', 'Jo''rayev', 'Jo‘rayev') AND first_name IN ('H', 'Humoyun')"
+                    )
+                )
+            else:
+                await conn.execute(
+                    text("DELETE FROM students WHERE last_name IN ('Jurayev', 'Joreyev') AND first_name = 'H'")
+                )
+
+            # Ro'yxatdan chiqarilgan 10 ta o'quvchini bazadan o'chirish
+            removed_students = [
+                ("Aminov", "Olimjon"),
+                ("Karimov", "Bexruzbek"),
+                ("Muxammadiyev", "Muxammadjon"),
+                ("Muxammadaliyev", "Muhammadjon"),
+                ("Mo‘minjonov", "Jumanazar"),
+                ("Mominjonov", "Jumanazar"),
+                ("Mo‘minov", "Suxrobbek"),
+                ("Mominov", "Suxrobbek"),
+                ("Rixsitillayev", "Jaxongir"),
+                ("Rixsitullayev", "Jahongir"),
+                ("Tojiboev", "Islombek"),
+                ("Tojiboyev", "Islombek"),
+                ("To‘lqinov", "Alisherbek"),
+                ("Tolqinov", "Alisher"),
+                ("Xamidullayev", "Akbarshox"),
+                ("Hamidullayev", "Akbarshox"),
+                ("Yo‘ldashev", "Sarvarbek"),
+                ("Yoldashev", "Sarvarbek"),
+            ]
+            for r_ln, r_fn in removed_students:
+                await conn.execute(
+                    text("DELETE FROM students WHERE LOWER(last_name) = LOWER(:ln) AND LOWER(first_name) = LOWER(:fn)"),
+                    {"ln": r_ln, "fn": r_fn}
+                )
+
             new_st_list = [
                 ("Bunyodbek", "Rustamov", "8"),
                 ("Asadbek", "Isaqov", "8"),
@@ -90,7 +133,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 ("Nurillo", "Toshtemirov", "10"),
                 ("Elbek", "Gʻofurov", "10"),
                 ("Abdushukur", "Toshpoʻlatov", "9"),
-                ("H", "Jurayev", "9"),
+                ("Humoyun", "Jo'rayev", "9"),
                 ("A", "Seytnazarov", "10"),
             ]
             for fn, ln, gr in new_st_list:
@@ -104,7 +147,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                         {"fn": fn, "ln": ln, "gr": gr}
                     )
 
-            # Imtihon va 33 ta o'quvchi natijalarini kiritish
+            # Imtihon va o'quvchilar natijalarini kiritish
             try:
                 await conn.execute(text("ALTER TABLE exam_grades DROP CONSTRAINT IF EXISTS ck_exam_grades_value;"))
                 await conn.execute(text("ALTER TABLE exam_grades ADD CONSTRAINT ck_exam_grades_value CHECK (value >= 0 AND value <= 100);"))
@@ -129,14 +172,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
             exam_scores = [
                 ("Isaqov", "Asadbek", 8),
-                ("Karimov", "Bexruzbek", 10),
                 ("Gʻofurov", "Elbek", 13),
                 ("Xakimov", "Bexruzbek", 11),
                 ("Rixsinboev", "Sardor", 15),
                 ("Ortiqaliyev", "Raxmatillo", 13),
                 ("Rustamov", "Bunyodbek", 6),
                 ("Yo‘ldashev", "Muxammadrizo", 23),
-                ("Jurayev", "H", 3),
+                ("Jo'rayev", "Humoyun", 3),
                 ("Shavkatov", "Raxmatillo", 7),
                 ("Alimov", "Axrorbek", 0),
                 ("Ko‘charov", "Yashinbek", 14),
@@ -154,7 +196,6 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
                 ("Nematjonov", "Xasanxon", 21),
                 ("Soyibjanova", "Ruqiyaxon", 25),
                 ("Shohobiddinova", "Farangiz", 22),
-                ("Tojiboev", "Islombek", 15),
                 ("Mo‘ydinova", "Farzona", 25),
                 ("Ergashev", "Nuriddin", 21),
                 ("Umaraliyev", "Umar Ali", 25),

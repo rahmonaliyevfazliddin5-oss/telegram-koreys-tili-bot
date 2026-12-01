@@ -54,12 +54,6 @@
     "parent_phone": "+998905371079"
   },
   {
-    "last_name": "Yo‘ldashev",
-    "first_name": "Sarvarbek",
-    "grade": "10",
-    "parent_phone": "+998971131275"
-  },
-  {
     "last_name": "Abdurazzoqov",
     "first_name": "Islombek",
     "grade": "9",
@@ -82,12 +76,6 @@
     "first_name": "Axrorbek",
     "grade": "10",
     "parent_phone": "+998930860713 / +998941802390"
-  },
-  {
-    "last_name": "Aminov",
-    "first_name": "Olimjon",
-    "grade": "7",
-    "parent_phone": "+998338829030"
   },
   {
     "last_name": "Ko‘charov",
@@ -114,18 +102,6 @@
     "parent_phone": "+998916656959"
   },
   {
-    "last_name": "Muxammadiyev",
-    "first_name": "Muxammadjon",
-    "grade": "7",
-    "parent_phone": "+998936372422"
-  },
-  {
-    "last_name": "Mo‘minov",
-    "first_name": "Suxrobbek",
-    "grade": "10",
-    "parent_phone": "+998957430706"
-  },
-  {
     "last_name": "Shohobiddinova",
     "first_name": "Farangiz",
     "grade": "7",
@@ -150,12 +126,6 @@
     "parent_phone": "+998949353935"
   },
   {
-    "last_name": "Karimov",
-    "first_name": "Bexruzbek",
-    "grade": null,
-    "parent_phone": null
-  },
-  {
     "last_name": "Zuhriddinov",
     "first_name": "Azizbek",
     "grade": "8",
@@ -174,18 +144,6 @@
     "parent_phone": "+998902560783"
   },
   {
-    "last_name": "Xamidullayev",
-    "first_name": "Akbarshox",
-    "grade": "10",
-    "parent_phone": "+998902037575"
-  },
-  {
-    "last_name": "To‘lqinov",
-    "first_name": "Alisherbek",
-    "grade": "7",
-    "parent_phone": "+998772529093"
-  },
-  {
     "last_name": "Jumanazarov",
     "first_name": "Shoxruxbek",
     "grade": "9",
@@ -198,22 +156,10 @@
     "parent_phone": "+998951767688"
   },
   {
-    "last_name": "Tojiboev",
-    "first_name": "Islombek",
-    "grade": "10",
-    "parent_phone": "+998951278868"
-  },
-  {
     "last_name": "Xudoynazarov",
     "first_name": "Baxtiyorjon",
     "grade": "10",
     "parent_phone": null
-  },
-  {
-    "last_name": "Mo‘minjonov",
-    "first_name": "Jumanazar",
-    "grade": null,
-    "parent_phone": "+998770959080"
   },
   {
     "last_name": "Maxmudov",
@@ -256,12 +202,6 @@
     "first_name": "Javoxir",
     "grade": null,
     "parent_phone": "+998953160145"
-  },
-  {
-    "last_name": "Rixsitillayev",
-    "first_name": "Jaxongir",
-    "grade": "9",
-    "parent_phone": null
   },
   {
     "last_name": "Raxmatov",
@@ -318,8 +258,8 @@
     "parent_phone": null
   },
   {
-    "last_name": "Jurayev",
-    "first_name": "H",
+    "last_name": "Jo'rayev",
+    "first_name": "Humoyun",
     "grade": "9",
     "parent_phone": null
   },
