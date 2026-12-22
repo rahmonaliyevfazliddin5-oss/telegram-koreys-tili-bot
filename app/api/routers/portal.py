@@ -179,9 +179,6 @@ async def get_portal_attendance(
         absent_list = []
 
         for s in students:
-            # Dars slotiga mos keladimi?
-            if s.lesson_slots is not None and s.lesson_slots not in (lesson_no, 3):
-                continue
             # Dars boshlanishidan oldin ro'yxatda bo'lganmi?
             if s.created_at > lesson_obj.started_at:
                 continue

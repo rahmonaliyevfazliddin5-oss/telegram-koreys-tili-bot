@@ -54,24 +54,24 @@ def test_settings_tab_only_password_and_correct_header():
 
 
 def test_lesson_completed_cutoff_times():
-    """2. 1-dars 12:00, 2-dars 20:00 cutoff tekshiruvi: 19:59 da yakunlanmagan, 20:00 da yakunlangan."""
+    """2. 18:00 - 16:00 (22 soat) ochiq oyna va 16:00 - 18:00 yakunlangan/yopiq cutoff tekshiruvi."""
     d = date(2026, 11, 20)
-    
-    # 1-dars (07:00 dan 13:00 gacha uzaytirilgan)
-    dt_1259 = datetime(2026, 11, 20, 12, 59, tzinfo=TASHKENT_TZ)
-    dt_1300 = datetime(2026, 11, 20, 13, 0, tzinfo=TASHKENT_TZ)
-    assert not is_lesson_completed(d, 1, dt_1259)
-    assert is_lesson_completed(d, 1, dt_1300)
 
-    # 2-dars
-    dt_1959 = datetime(2026, 11, 20, 19, 59, tzinfo=TASHKENT_TZ)
-    dt_2000 = datetime(2026, 11, 20, 20, 0, tzinfo=TASHKENT_TZ)
-    assert not is_lesson_completed(d, 2, dt_1959)
-    assert is_lesson_completed(d, 2, dt_2000)
+    # 15:59 va 18:00 da oyna ochiq (yakunlanmagan)
+    dt_1559 = datetime(2026, 11, 20, 15, 59, tzinfo=TASHKENT_TZ)
+    dt_1800 = datetime(2026, 11, 20, 18, 0, tzinfo=TASHKENT_TZ)
+    assert not is_lesson_completed(d, 1, dt_1559)
+    assert not is_lesson_completed(d, 1, dt_1800)
+
+    # 16:00 va 17:59 da oyna yopiq (yakunlangan)
+    dt_1600 = datetime(2026, 11, 20, 16, 0, tzinfo=TASHKENT_TZ)
+    dt_1759 = datetime(2026, 11, 20, 17, 59, tzinfo=TASHKENT_TZ)
+    assert is_lesson_completed(d, 1, dt_1600)
+    assert is_lesson_completed(d, 1, dt_1759)
 
     # O'tgan kun doim yakunlangan
     past_d = date(2026, 11, 19)
-    assert is_lesson_completed(past_d, 2, dt_1959)
+    assert is_lesson_completed(past_d, 1, dt_1559)
 
 
 @pytest.mark.asyncio
@@ -148,16 +148,15 @@ async def test_section7_scenarios_derived_absences():
     """
     mock_db = AsyncMock()
 
-    # 1. 19:59 da dars hali yakunlanmagan -> 0 qoldirgan
-    dt_1959 = datetime(2026, 11, 20, 19, 59, tzinfo=TASHKENT_TZ)
-    with patch("app.services.attendance_service.get_tashkent_now", return_value=dt_1959):
-        # Lesson 2 on 2026-11-20
-        assert not is_lesson_completed(date(2026, 11, 20), 2)
+    # 1. 15:59 da dars hali yakunlanmagan -> False
+    dt_1559 = datetime(2026, 11, 20, 15, 59, tzinfo=TASHKENT_TZ)
+    with patch("app.services.attendance_service.get_tashkent_now", return_value=dt_1559):
+        assert not is_lesson_completed(date(2026, 11, 20), 1)
 
-    # 2. 20:00 da dars yakunlangan -> is_lesson_completed = True
-    dt_2000 = datetime(2026, 11, 20, 20, 0, tzinfo=TASHKENT_TZ)
-    with patch("app.services.attendance_service.get_tashkent_now", return_value=dt_2000):
-        assert is_lesson_completed(date(2026, 11, 20), 2)
+    # 2. 16:00 da dars yakunlangan -> is_lesson_completed = True
+    dt_1600 = datetime(2026, 11, 20, 16, 0, tzinfo=TASHKENT_TZ)
+    with patch("app.services.attendance_service.get_tashkent_now", return_value=dt_1600):
+        assert is_lesson_completed(date(2026, 11, 20), 1)
 
     # 3. Dars boshlangandan KEYIN qo'shilgan o'quvchi tekshiruvi
     lesson_start = datetime(2026, 11, 20, 15, 30, tzinfo=TASHKENT_TZ)

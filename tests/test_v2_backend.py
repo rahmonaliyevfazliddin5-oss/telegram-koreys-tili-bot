@@ -61,49 +61,41 @@ def test_is_weekend():
 def test_lesson_windows():
     test_date = date(2026, 11, 20)  # Ish kuni
 
-    # Mock qilib joriy sana test_date ga teng deb olamiz
+    # Yagona 22 soatlik dars oynasi: 18:00 - 16:00 (16:00 - 18:00 yopiq)
     with patch("app.services.time_service.get_tashkent_now") as mock_now:
-        # 1-dars: 07:00 - 12:00
-        # 06:59: yopiq
-        mock_now.return_value = datetime(2026, 11, 20, 6, 59, tzinfo=TASHKENT_TZ)
-        assert is_lesson_window_open(1, test_date, time(6, 59)) is False
+        # 15:59: ochiq
+        mock_now.return_value = datetime(2026, 11, 20, 15, 59, tzinfo=TASHKENT_TZ)
+        assert is_lesson_window_open(1, test_date, time(15, 59)) is True
 
-        # 07:00: ochiq
-        mock_now.return_value = datetime(2026, 11, 20, 7, 0, tzinfo=TASHKENT_TZ)
-        assert is_lesson_window_open(1, test_date, time(7, 0)) is True
+        # 16:00: yopiq (16:00 - 18:00 yopiq oyna)
+        mock_now.return_value = datetime(2026, 11, 20, 16, 0, tzinfo=TASHKENT_TZ)
+        assert is_lesson_window_open(1, test_date, time(16, 0)) is False
+
+        # 17:59: yopiq
+        mock_now.return_value = datetime(2026, 11, 20, 17, 59, tzinfo=TASHKENT_TZ)
+        assert is_lesson_window_open(1, test_date, time(17, 59)) is False
+
+        # 18:00: ochiq
+        mock_now.return_value = datetime(2026, 11, 20, 18, 0, tzinfo=TASHKENT_TZ)
+        assert is_lesson_window_open(1, test_date, time(18, 0)) is True
+
+        # 23:59: ochiq
+        mock_now.return_value = datetime(2026, 11, 20, 23, 59, tzinfo=TASHKENT_TZ)
+        assert is_lesson_window_open(1, test_date, time(23, 59)) is True
+
+        # 00:00: ochiq
+        mock_now.return_value = datetime(2026, 11, 20, 0, 0, tzinfo=TASHKENT_TZ)
+        assert is_lesson_window_open(1, test_date, time(0, 0)) is True
 
         # 10:30: ochiq
         mock_now.return_value = datetime(2026, 11, 20, 10, 30, tzinfo=TASHKENT_TZ)
         assert is_lesson_window_open(1, test_date, time(10, 30)) is True
 
-        # 12:59: ochiq (1-dars 07:00 dan 13:00 gacha uzaytirilgan)
-        mock_now.return_value = datetime(2026, 11, 20, 12, 59, tzinfo=TASHKENT_TZ)
-        assert is_lesson_window_open(1, test_date, time(12, 59)) is True
-
-        # 13:00: yopiq (13:00:00 dan boshlab yopiq)
-        mock_now.return_value = datetime(2026, 11, 20, 13, 0, tzinfo=TASHKENT_TZ)
-        assert is_lesson_window_open(1, test_date, time(13, 0)) is False
-
-        # 2-dars: 15:30 - 20:00
-        # 15:29: yopiq
-        mock_now.return_value = datetime(2026, 11, 20, 15, 29, tzinfo=TASHKENT_TZ)
-        assert is_lesson_window_open(2, test_date, time(15, 29)) is False
-
-        # 15:30: ochiq
-        mock_now.return_value = datetime(2026, 11, 20, 15, 30, tzinfo=TASHKENT_TZ)
-        assert is_lesson_window_open(2, test_date, time(15, 30)) is True
-
-        # 15:45 (dars vaqti): ochiq
-        mock_now.return_value = datetime(2026, 11, 20, 15, 45, tzinfo=TASHKENT_TZ)
-        assert is_lesson_window_open(2, test_date, time(15, 45)) is True
-
-        # 19:59: ochiq
-        mock_now.return_value = datetime(2026, 11, 20, 19, 59, tzinfo=TASHKENT_TZ)
-        assert is_lesson_window_open(2, test_date, time(19, 59)) is True
-
-        # 20:00: yopiq (20:00 dan boshlab yopiq)
-        mock_now.return_value = datetime(2026, 11, 20, 20, 0, tzinfo=TASHKENT_TZ)
-        assert is_lesson_window_open(2, test_date, time(20, 0)) is False
+        # 2-dars parametri yuborilsa ham shu yagona oyna ishlaydi
+        mock_now.return_value = datetime(2026, 11, 20, 19, 0, tzinfo=TASHKENT_TZ)
+        assert is_lesson_window_open(2, test_date, time(19, 0)) is True
+        mock_now.return_value = datetime(2026, 11, 20, 16, 30, tzinfo=TASHKENT_TZ)
+        assert is_lesson_window_open(2, test_date, time(16, 30)) is False
 
         # Dam olish kunida doim yopiq
         mock_now.return_value = datetime(2026, 11, 21, 10, 0, tzinfo=TASHKENT_TZ)
@@ -111,15 +103,17 @@ def test_lesson_windows():
 
 
 def test_get_lesson_window_status():
-    dt = datetime(2026, 11, 20, 8, 30, tzinfo=TASHKENT_TZ)
+    dt = datetime(2026, 11, 20, 19, 30, tzinfo=TASHKENT_TZ)
     st = get_lesson_window_status(dt)
     assert st["is_weekend"] is False
     assert st["active_lesson"] == 1
     assert st["lesson1_open"] is True
-    assert st["lesson2_open"] is False
+    assert st["lesson2_open"] is True
     assert st["is_any_window_open"] is True
-    assert st["lesson_1"]["time"] == "07:00"
-    assert st["lesson_2"]["time"] == "15:45"
+    assert st["lesson_1"]["time"] == "18:00"
+    assert st["lesson_1"]["window_start"] == "18:00"
+    assert st["lesson_1"]["window_end"] == "16:00"
+    assert st["lesson_2"]["time"] == "18:00"
 
 
 # ==========================================

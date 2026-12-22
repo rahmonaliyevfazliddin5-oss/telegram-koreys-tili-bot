@@ -153,9 +153,6 @@ export function StudentProfile({ id }) {
                   {student.grade.trim()}-sinf
                 </span>
               ) : null}
-              {student.lesson_slots === 1 && <span class="slot-badge-chip">1-dars</span>}
-              {student.lesson_slots === 2 && <span class="slot-badge-chip">2-dars</span>}
-              {student.lesson_slots === 3 && <span class="slot-badge-chip">1+2 dars</span>}
             </div>
             {student.parent_phone ? (
               <div style={{ marginTop: "6px", fontSize: "13px" }}>

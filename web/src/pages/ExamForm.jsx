@@ -66,28 +66,6 @@ export function ExamForm() {
         </div>
 
         <div class="form-group">
-          <label class="form-label">Dars</label>
-          <div style={{ display: "flex", gap: "10px" }}>
-            <button
-              type="button"
-              class={`filter-chip ${lessonNo === 1 ? "active" : ""}`}
-              onClick={() => setLessonNo(1)}
-              style={{ flex: 1, height: "42px", justifyContent: "center" }}
-            >
-              1-dars
-            </button>
-            <button
-              type="button"
-              class={`filter-chip ${lessonNo === 2 ? "active" : ""}`}
-              onClick={() => setLessonNo(2)}
-              style={{ flex: 1, height: "42px", justifyContent: "center" }}
-            >
-              2-dars
-            </button>
-          </div>
-        </div>
-
-        <div class="form-group">
           <label class="form-label">Imtihon nomi *</label>
           <input
             type="text"

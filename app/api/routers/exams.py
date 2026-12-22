@@ -47,7 +47,7 @@ async def create_exam(
     if not is_exam_window_open(exam_date, now.time(), now=now):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Imtihon ochish oynasi yopiq (faqat 07:00-13:00 va 15:30-20:00 da ochiq)"
+            detail="Imtihon ochish oynasi yopiq (faqat 18:00-16:00 oralig'ida ochiq)"
         )
 
     exam = Exam(

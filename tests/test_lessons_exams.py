@@ -28,8 +28,8 @@ async def test_start_lesson_outside_window(mock_admin):
     mock_redis = AsyncMock()
     app.dependency_overrides[get_redis] = lambda: mock_redis
 
-    # 06:30 Tashkent time (lesson 1 starts at 07:00)
-    fake_now = datetime(2026, 11, 20, 6, 30, tzinfo=TASHKENT_TZ)
+    # 16:30 Tashkent time (closed gap 16:00 - 18:00)
+    fake_now = datetime(2026, 11, 20, 16, 30, tzinfo=TASHKENT_TZ)
     with patch("app.api.routers.lessons.get_tashkent_now", return_value=fake_now):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             res = await client.post("/api/lessons/start", json={
@@ -97,8 +97,8 @@ async def test_exam_creation_and_modifier_validation(mock_admin):
     mock_redis = AsyncMock()
     app.dependency_overrides[get_redis] = lambda: mock_redis
 
-    # 1. Closed window outside exam windows at 14:00 (windows: 07:00-13:00 and 15:30-20:00)
-    fake_now = datetime(2026, 11, 20, 14, 0, tzinfo=TASHKENT_TZ)
+    # 1. Closed window during 16:00 - 18:00 gap
+    fake_now = datetime(2026, 11, 20, 16, 30, tzinfo=TASHKENT_TZ)
     with patch("app.api.routers.exams.get_tashkent_now", return_value=fake_now):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             res = await client.post("/api/exams", json={

@@ -36,13 +36,13 @@ export function Settings() {
         </div>
 
         <div class="settings-item-row">
-          <span class="settings-item-label">1-dars oynasi</span>
-          <span class="settings-item-val">07:00 - 12:00</span>
+          <span class="settings-item-label">Dars oynasi</span>
+          <span class="settings-item-val">18:00 - 16:00 (22 soat)</span>
         </div>
 
         <div class="settings-item-row">
-          <span class="settings-item-label">2-dars oynasi</span>
-          <span class="settings-item-val">15:30 - 20:00</span>
+          <span class="settings-item-label">Yopiq vaqt</span>
+          <span class="settings-item-val">16:00 - 18:00</span>
         </div>
 
         <div class="settings-item-row">

@@ -76,10 +76,8 @@ export function Students() {
   const filteredStudents = useMemo(() => {
     return students
       .filter((s) => {
-        // 1. Sinf, Qarzdorlar yoki Belgilanmagan filtri
-        if (selectedGrade === "unset_slot") {
-          if (s.lesson_slots !== null && s.lesson_slots !== undefined) return false;
-        } else if (selectedGrade === "debtors") {
+        // 1. Sinf yoki Qarzdorlar filtri
+        if (selectedGrade === "debtors") {
           if (!s.debt || s.debt <= 0) return false;
         } else if (selectedGrade !== null) {
           if (s.grade !== selectedGrade) return false;
@@ -161,62 +159,12 @@ export function Students() {
     }
   };
 
-  // Slot badge chiqarish
-  const renderSlotBadge = (slots) => {
-    if (slots === 1) {
-      return <span class="slot-badge-chip slot-badge-1" title="Faqat 1-dars">1</span>;
-    } else if (slots === 2) {
-      return <span class="slot-badge-chip slot-badge-2" title="Faqat 2-dars">2</span>;
-    } else if (slots === 3) {
-      return <span class="slot-badge-chip slot-badge-both" title="1 va 2-dars">1+2</span>;
-    }
-    return <span class="slot-badge-chip slot-badge-unset" title="Belgilanmagan">?</span>;
-  };
-
   return (
-    <div class="students-page" style={{ paddingBottom: isSelectMode ? "140px" : "60px" }}>
+    <div class="students-page" style={{ paddingBottom: "60px" }}>
       {/* Sarlavha qatori */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <h2 class="home-title" style={{ margin: 0 }}>O'quvchilar</h2>
-        {!isSelectMode ? (
-          <button
-            type="button"
-            class="btn-link"
-            onClick={() => setIsSelectMode(true)}
-          >
-            Tanlash
-          </button>
-        ) : (
-          <button
-            type="button"
-            class="btn-link"
-            onClick={() => {
-              setIsSelectMode(false);
-              setSelectedIds([]);
-            }}
-          >
-            Bekor qilish
-          </button>
-        )}
       </div>
-
-      {/* Tanlash rejimi sarlavha paneli */}
-      {isSelectMode && (
-        <div class="bulk-select-header">
-          <span>Tanlandi: {selectedIds.length}</span>
-          <button
-            type="button"
-            class="btn-link"
-            style={{ color: "var(--brand)" }}
-            onClick={handleSelectAll}
-          >
-            {filteredStudents.length > 0 &&
-            filteredStudents.every((s) => selectedIds.includes(s.id))
-              ? "Tanlovni bekor qilish"
-              : "Hammasini tanlash"}
-          </button>
-        </div>
-      )}
 
       {/* Qidiruv paneli */}
       <div class="search-bar-wrap">
@@ -289,15 +237,6 @@ export function Students() {
             </button>
           ))}
 
-        {/* Belgilanmagan (NULL) o'quvchilar filtri */}
-        <button
-          type="button"
-          class={`filter-chip ${selectedGrade === "unset_slot" ? "active" : ""}`}
-          onClick={() => setSelectedGrade("unset_slot")}
-        >
-          Belgilanmagan
-        </button>
-
         {/* Qarzdor o'quvchilar filtri */}
         <button
           type="button"
@@ -359,7 +298,6 @@ export function Students() {
                       <span class="student-row-name">
                         {formatName(student.last_name, student.first_name)}
                       </span>
-                      {renderSlotBadge(student.lesson_slots)}
                     </div>
 
                     <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "2px" }}>
@@ -426,43 +364,6 @@ export function Students() {
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
         </button>
-      )}
-
-      {/* Tanlash rejimida Darsga biriktirish pastki dock paneli */}
-      {isSelectMode && selectedIds.length > 0 && (
-        <div class="bulk-action-dock">
-          <div class="bulk-dock-card">
-            <span class="bulk-dock-title">
-              Darsga biriktirish ({selectedIds.length} ta o'quvchi)
-            </span>
-            <div class="bulk-dock-buttons">
-              <button
-                type="button"
-                class="bulk-slot-btn"
-                onClick={() => handleBulkAssignSlots(1)}
-                disabled={isBulkSubmitting}
-              >
-                1-dars
-              </button>
-              <button
-                type="button"
-                class="bulk-slot-btn"
-                onClick={() => handleBulkAssignSlots(2)}
-                disabled={isBulkSubmitting}
-              >
-                2-dars
-              </button>
-              <button
-                type="button"
-                class="bulk-slot-btn"
-                onClick={() => handleBulkAssignSlots(3)}
-                disabled={isBulkSubmitting}
-              >
-                Ikkalasi
-              </button>
-            </div>
-          </div>
-        </div>
       )}
     </div>
   );

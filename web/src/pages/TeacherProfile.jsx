@@ -113,7 +113,7 @@ export function TeacherProfile() {
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "6px", flex: 1 }}>
                               <span class="calendar-lesson-tag" style={{ fontWeight: "600", color: "var(--brand)" }}>
-                                {l.lesson_no}-dars ({l.time}):
+                                Dars ({l.time}):
                               </span>
                               <span style={{ fontSize: "13px", fontWeight: "600", color: "var(--text)" }}>
                                 {l.topic}
@@ -204,7 +204,7 @@ export function TeacherProfile() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
               <div>
                 <h3 style={{ fontSize: "17px", fontWeight: "800", color: "var(--text)", margin: "0 0 4px 0" }}>
-                  {selectedLesson.lesson_no}-dars ({selectedLesson.time})
+                  Dars ({selectedLesson.time})
                 </h3>
                 <span style={{ fontSize: "12px", color: "var(--muted)", fontWeight: "500" }}>
                   {selectedLesson.date_formatted}

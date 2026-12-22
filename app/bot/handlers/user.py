@@ -347,7 +347,7 @@ async def build_attendance_overview_text(user_lang: str) -> str:
     else:
         lines.append("")
 
-    for lesson_no in (1, 2):
+    for lesson_no in (1,):
         lesson_title_key = f"attendance_lesson{lesson_no}_title"
         lines.append(get_text(lesson_title_key, user_lang))
 

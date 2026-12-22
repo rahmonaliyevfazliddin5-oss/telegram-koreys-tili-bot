@@ -37,14 +37,8 @@ async def get_grades(
     if grade_date is None:
         grade_date = get_tashkent_now().date()
 
-    # Shu darsga biriktirilgan (1-dars uchun [1, 3], 2-dars uchun [2, 3]) va belgilanmagan (NULL) o'quvchilar
-    allowed_slots = [1, 3] if lesson == 1 else [2, 3]
-    students_stmt = select(Student).where(
-        or_(
-            Student.lesson_slots.in_(allowed_slots),
-            Student.lesson_slots.is_(None)
-        )
-    ).order_by(
+    # Barcha o'quvchilar (1-dars / 2-dars ajratilmaydi)
+    students_stmt = select(Student).order_by(
         func.coalesce(func.nullif(Student.last_name, ""), Student.first_name).asc(),
         Student.first_name.asc()
     )
@@ -201,16 +195,6 @@ async def bulk_save_grades(
             lesson_obj.homework = payload.homework
 
     items = payload.items or []
-
-    # 0. Darsga biriktirilganlik validatsiyasi (boshqa darsga tegishli bo'lsa 422)
-    allowed_slots = [1, 3] if payload.lesson == 1 else [2, 3]
-    for item in items:
-        std = await db.get(Student, item.student_id)
-        if isinstance(std, Student) and std.lesson_slots is not None and std.lesson_slots not in allowed_slots:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"O'quvchi (id={item.student_id}) bu darsga biriktirilmagan"
-            )
 
     # 1. Server qoidalari validatsiyasi
     for item in items:

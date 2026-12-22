@@ -192,7 +192,7 @@ async def get_teacher_profile(
         date_formatted = f"{cur_date.day}-{UZ_MONTHS[cur_date.month]}, {weekday_name}"
 
         day_lessons = []
-        for l_num, l_time in ((1, "07:00"), (2, "15:45")):
+        for l_num, l_time in ((1, "18:00"), (2, "18:00")):
             if (cur_date, l_num) in lessons_dict:
                 l_obj = lessons_dict[(cur_date, l_num)]
                 t = l_obj.topic
@@ -262,7 +262,7 @@ async def get_teacher_profile(
                         lesson_no=l_num,
                         time=l_time,
                         topic=t,
-                        display=f"{l_num}-dars {l_time} — {t}",
+                        display=f"Dars {l_time} — {t}",
                         attended_count=att_c,
                         graded_count=grd_c,
                         absent_count=abs_c,
@@ -419,7 +419,7 @@ async def get_teacher_lesson_details(
                 )
     absent_list.sort(key=lambda x: x.name.lower())
 
-    l_time = "07:00" if lesson_no == 1 else "15:45"
+    l_time = "18:00"
     w_name = UZ_WEEKDAYS.get(cur_date.weekday(), "")
     d_fmt = f"{cur_date.day}-{UZ_MONTHS[cur_date.month]}, {w_name}"
 

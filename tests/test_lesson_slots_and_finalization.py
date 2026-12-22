@@ -28,7 +28,7 @@ def mock_admin():
 
 @pytest.mark.asyncio
 async def test_lesson_slots_filter_in_grades_get(mock_admin):
-    """1-dars ro'yxatida faqat slots 1, 3 va NULL o'quvchilar chiqadi, 2-darsdagilar chiqmaydi."""
+    """Endi 1-dars / 2-dars ajratilmaydi: barcha o'quvchilar umumiy dars ro'yxatida chiqadi."""
     s1 = Student(id=1, first_name="Faqat1", lesson_slots=1)
     s2 = Student(id=2, first_name="Faqat2", lesson_slots=2)
     s3 = Student(id=3, first_name="Ikkalasi", lesson_slots=3)
@@ -36,13 +36,11 @@ async def test_lesson_slots_filter_in_grades_get(mock_admin):
 
     mock_db = AsyncMock()
 
-    # 1-dars uchun mock execute
     def mock_exec(stmt):
         m = MagicMock()
         stmt_str = str(stmt).lower()
         if "from students" in stmt_str:
-            # 1-darsda s1, s3, s4 chiqishi kerak
-            m.scalars.return_value.all.return_value = [s1, s3, s4]
+            m.scalars.return_value.all.return_value = [s1, s2, s3, s4]
         elif "from grades" in stmt_str:
             m.scalars.return_value.all.return_value = []
         elif "from attendance_marks" in stmt_str:
@@ -59,17 +57,14 @@ async def test_lesson_slots_filter_in_grades_get(mock_admin):
         assert res.status_code == 200
         data = res.json()
         ids = [item["student_id"] for item in data]
-        assert 1 in ids
-        assert 3 in ids
-        assert 4 in ids
-        assert 2 not in ids  # s2 (slots=2) 1-darsda chiqmaydi
+        assert ids == [1, 2, 3, 4]
 
     app.dependency_overrides.clear()
 
 
 @pytest.mark.asyncio
 async def test_put_grades_unassigned_student_422(mock_admin):
-    """Boshqa darsga biriktirilgan o'quvchiga baho saqlamoqchi bo'linsa 422 qaytadi."""
+    """Endi 1-dars / 2-dars cheklovi yo'q: har qanday o'quvchi baholanishi mumkin."""
     s2 = Student(id=2, first_name="Faqat2", lesson_slots=2)
     mock_db = AsyncMock()
 
@@ -78,12 +73,13 @@ async def test_put_grades_unassigned_student_422(mock_admin):
     mock_res.scalar_one_or_none.return_value = mock_lesson
     mock_db.execute.return_value = mock_res
     mock_db.get.return_value = s2
+    mock_db.commit = AsyncMock()
 
     app.dependency_overrides[get_current_admin] = lambda: mock_admin
     app.dependency_overrides[get_db] = lambda: mock_db
     app.dependency_overrides[get_redis] = lambda: AsyncMock()
 
-    fake_now = datetime(2026, 11, 20, 9, 0, tzinfo=TASHKENT_TZ)
+    fake_now = datetime(2026, 11, 20, 19, 0, tzinfo=TASHKENT_TZ)
     with patch("app.api.routers.grades.get_tashkent_now", return_value=fake_now):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             res = await client.put("/api/grades", json={
@@ -91,8 +87,7 @@ async def test_put_grades_unassigned_student_422(mock_admin):
                 "lesson": 1,
                 "items": [{"student_id": 2, "value": 5}]
             })
-            assert res.status_code == 422
-            assert "bu darsga biriktirilmagan" in res.json()["detail"]
+            assert res.status_code == 200
 
     app.dependency_overrides.clear()
 
@@ -156,18 +151,18 @@ async def test_finalize_lesson_logic():
 
     mock_db.execute.side_effect = mock_exec
 
-    # 19:59 da dars yakunlanmagan -> 0
-    t_1959 = datetime(2026, 11, 20, 19, 59, tzinfo=TASHKENT_TZ)
-    cnt_early = await finalize_lesson(mock_db, 10, now=t_1959)
+    # 15:59 da dars yakunlanmagan -> 0
+    t_1559 = datetime(2026, 11, 20, 15, 59, tzinfo=TASHKENT_TZ)
+    cnt_early = await finalize_lesson(mock_db, 10, now=t_1559)
     assert cnt_early == 0
     assert lesson.finalized_at is None
 
-    # 20:00 da dars yakunlanadi -> 1 ta absence yoziladi
-    t_2000 = datetime(2026, 11, 20, 20, 0, tzinfo=TASHKENT_TZ)
-    cnt_done = await finalize_lesson(mock_db, 10, now=t_2000)
+    # 16:00 da dars yakunlanadi -> 1 ta absence yoziladi
+    t_1600 = datetime(2026, 11, 20, 16, 0, tzinfo=TASHKENT_TZ)
+    cnt_done = await finalize_lesson(mock_db, 10, now=t_1600)
     assert cnt_done == 1
     assert lesson.finalized_at is not None
 
     # Ikkinchi marta chaqirilsa (idempotent) -> 0
-    cnt_second = await finalize_lesson(mock_db, 10, now=t_2000)
+    cnt_second = await finalize_lesson(mock_db, 10, now=t_1600)
     assert cnt_second == 0

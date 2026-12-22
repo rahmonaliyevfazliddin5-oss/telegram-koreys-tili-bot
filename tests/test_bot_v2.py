@@ -81,7 +81,7 @@ async def test_bot_show_attendance_with_lates_and_absents():
     mock_session_maker = MagicMock()
     mock_session_maker.return_value.__aenter__.return_value = mock_session
 
-    fake_now = datetime(2026, 11, 20, 13, 0, tzinfo=ZoneInfo("Asia/Tashkent"))
+    fake_now = datetime(2026, 11, 20, 16, 30, tzinfo=ZoneInfo("Asia/Tashkent"))
 
     with patch("app.bot.handlers.user.async_session_maker", mock_session_maker), \
          patch("app.bot.handlers.user.get_tashkent_now", return_value=fake_now), \
@@ -90,15 +90,11 @@ async def test_bot_show_attendance_with_lates_and_absents():
 
         message.answer.assert_called_once()
         text = message.answer.call_args[0][0]
-        # 1-dars tekshiruvlari
-        assert "1-dars (07:00):" in text
+        assert "Dars (18:00 - 16:00):" in text
         assert "Kelmaganlar ro'yxati:" in text
         assert "- Ali Valiyev" in text
         assert "Kech qolganlar ro'yxati:" in text
         assert "- Vali Aliyev +15 daqiqa kech qoldi" in text
-        # 2-dars boshlanmagan
-        assert "2-dars (15:45):" in text
-        assert "Dars boshlanmagan" in text
 
 
 @pytest.mark.asyncio

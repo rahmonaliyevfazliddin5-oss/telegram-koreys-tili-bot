@@ -77,14 +77,14 @@ TEXTS: Dict[str, Dict[str, str]] = {
         "ru": "Сегодня выходной день. Занятия не проводятся."
     },
     "attendance_lesson1_title": {
-        "uz": "1-dars (07:00):",
-        "en": "Lesson 1 (07:00):",
-        "ru": "1-й урок (07:00):"
+        "uz": "Dars (18:00 - 16:00):",
+        "en": "Lesson (18:00 - 16:00):",
+        "ru": "Урок (18:00 - 16:00):"
     },
     "attendance_lesson2_title": {
-        "uz": "2-dars (15:45):",
-        "en": "Lesson 2 (15:45):",
-        "ru": "2-й урок (15:45):"
+        "uz": "Qo'shimcha dars:",
+        "en": "Extra lesson:",
+        "ru": "Доп. урок:"
     },
     "attendance_no_absentees": {
         "uz": "Kelmaganlar yo'q (barcha o'quvchilar qatnashgan)",

@@ -10,7 +10,7 @@ export function StudentForm({ id }) {
   const [lastName, setLastName] = useState("");
   const [grade, setGrade] = useState("");
   const [parentPhone, setParentPhone] = useState("");
-  const [lessonSlots, setLessonSlots] = useState(null); // 1 | 2 | 3 | null
+  const [lessonSlots, setLessonSlots] = useState(3); // 3 = umumiy darsga qatnashadi
   const [isLoading, setIsLoading] = useState(isEdit);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -53,11 +53,7 @@ export function StudentForm({ id }) {
       return;
     }
 
-    // Yangi o'quvchida tanlash MAJBURIY!
-    if (!isEdit && (lessonSlots === null || lessonSlots === undefined)) {
-      showToast("Qaysi darsga qatnashishi tanlanishi shart", "warn");
-      return;
-    }
+    const slotValue = lessonSlots || 3;
 
     setIsSubmitting(true);
     try {
@@ -69,7 +65,7 @@ export function StudentForm({ id }) {
             last_name: cleanLast || null,
             grade: cleanGrade || null,
             parent_phone: cleanPhone || null,
-            lesson_slots: lessonSlots
+            lesson_slots: slotValue
           }
         });
         showToast("O'quvchi yangilandi", "success");
@@ -81,7 +77,7 @@ export function StudentForm({ id }) {
             last_name: cleanLast || null,
             grade: cleanGrade || null,
             parent_phone: cleanPhone || null,
-            lesson_slots: lessonSlots
+            lesson_slots: slotValue
           }
         });
         showToast("O'quvchi qo'shildi", "success");
@@ -102,10 +98,7 @@ export function StudentForm({ id }) {
     );
   }
 
-  // Yangi o'quvchida ism va dars tanlovi ikkalasi ham to'ldirilgan bo'lishi shart
-  const isFormValid = isEdit
-    ? Boolean(firstName.trim())
-    : Boolean(firstName.trim() && lessonSlots !== null);
+  const isFormValid = Boolean(firstName.trim());
 
   return (
     <div class="student-form-page">
@@ -158,34 +151,6 @@ export function StudentForm({ id }) {
             value={parentPhone}
             onInput={(e) => setParentPhone(e.target.value)}
           />
-        </div>
-
-        {/* Qaysi darsga uch holatli tanlov: 1-dars | 2-dars | Ikkalasi */}
-        <div class="form-group">
-          <label class="form-label">Qaysi darsga *</label>
-          <div class="slot-selection-chips">
-            <button
-              type="button"
-              class={`slot-select-btn ${lessonSlots === 1 ? "active" : ""}`}
-              onClick={() => setLessonSlots(1)}
-            >
-              1-dars
-            </button>
-            <button
-              type="button"
-              class={`slot-select-btn ${lessonSlots === 2 ? "active" : ""}`}
-              onClick={() => setLessonSlots(2)}
-            >
-              2-dars
-            </button>
-            <button
-              type="button"
-              class={`slot-select-btn ${lessonSlots === 3 ? "active" : ""}`}
-              onClick={() => setLessonSlots(3)}
-            >
-              Ikkalasi
-            </button>
-          </div>
         </div>
       </form>
 

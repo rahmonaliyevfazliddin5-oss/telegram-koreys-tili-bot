@@ -401,17 +401,15 @@ async def test_user_attendance_lessons():
     with patch("app.bot.handlers.user.async_session_maker", mock_session_maker), \
          patch("app.bot.handlers.user.get_tashkent_now") as mock_now, \
          patch("app.bot.handlers.user.is_weekend", return_value=False):
-        mock_now.return_value = datetime(2026, 11, 20, 21, 0, tzinfo=ZoneInfo("Asia/Tashkent"))
+        mock_now.return_value = datetime(2026, 11, 20, 16, 30, tzinfo=ZoneInfo("Asia/Tashkent"))
 
         await show_attendance(message, lang="uz")
 
         message.answer.assert_called_once()
         text = message.answer.call_args[0][0]
         assert "Bugungi davomat (2026-11-20):" in text
-        assert "1-dars (07:00):" in text
+        assert "Dars (18:00 - 16:00):" in text
         assert "- Sardor Qodirov" in text
-        assert "2-dars (15:45):" in text
-        assert "- Jasur Nematov" in text
 
 
 @pytest.mark.asyncio

@@ -26,7 +26,9 @@ export function PortalAttendance() {
       });
   };
 
-  const currentLessonData = data ? (activeLesson === 1 ? data.lesson_1 : data.lesson_2) : null;
+  const currentLessonData = data
+    ? (data.lesson_1?.is_started ? data.lesson_1 : (data.lesson_2?.is_started ? data.lesson_2 : data.lesson_1))
+    : null;
 
   return (
     <div>
@@ -36,7 +38,7 @@ export function PortalAttendance() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <span style={{ fontSize: "11px", color: "#6B7280", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                Davomat sanasi
+                Davomat sanasi (18:00 - 16:00)
               </span>
               <div style={{ fontSize: "15px", fontWeight: "700", color: "#1F1F2E", marginTop: "2px" }}>
                 {data.date}
@@ -58,22 +60,6 @@ export function PortalAttendance() {
         </div>
       )}
 
-      {/* Lesson Selector Chips */}
-      <div class="portal-chips-row">
-        <button
-          class={`portal-chip ${activeLesson === 1 ? "active" : ""}`}
-          onClick={() => setActiveLesson(1)}
-        >
-          1-dars (07:00)
-        </button>
-        <button
-          class={`portal-chip ${activeLesson === 2 ? "active" : ""}`}
-          onClick={() => setActiveLesson(2)}
-        >
-          2-dars (15:45)
-        </button>
-      </div>
-
       {loading ? (
         <div style={{ textAlign: "center", padding: "50px 0", color: "#6B7280" }}>
           Davomat yuklanmoqda...
@@ -88,7 +74,7 @@ export function PortalAttendance() {
           <div class="portal-card">
             <div class="portal-card-header">
               <h4 class="portal-card-title">
-                {activeLesson}-dars holati
+                Kunlik dars holati
               </h4>
               <span style={{
                 fontSize: "11px",

@@ -166,28 +166,19 @@ export function Home() {
       {/* 2. Holat kartasi */}
       <StatCard status={status} />
 
-      {/* 3. Bugungi darslar bloki */}
+      {/* 3. Bugungi dars bloki */}
       <div class="home-section">
         <div class="home-section-header">
-          <h3>Bugungi darslar</h3>
+          <h3>Bugungi dars</h3>
         </div>
         <div class="home-lessons-list">
           <LessonCard
-            title="1-dars"
-            subtitle="07:00 - 12:00"
-            isOpen={!status?.is_weekend && !status?.is_rest_day && status?.lesson_1?.is_open}
+            title="Dars"
+            subtitle="18:00 - 16:00 (22 soat)"
+            isOpen={!status?.is_weekend && !status?.is_rest_day && (status?.is_any_window_open || status?.lesson_1?.is_open)}
             isStarted={status?.lesson_1?.is_started}
             topic={status?.lesson_1?.topic}
             onClick={() => handleLessonClick(1)}
-          />
-
-          <LessonCard
-            title="2-dars"
-            subtitle="15:30 - 20:00"
-            isOpen={!status?.is_weekend && !status?.is_rest_day && status?.lesson_2?.is_open}
-            isStarted={status?.lesson_2?.is_started}
-            topic={status?.lesson_2?.topic}
-            onClick={() => handleLessonClick(2)}
           />
 
           <LessonCard
@@ -286,7 +277,7 @@ export function Home() {
       <Sheet
         isOpen={sheetOpen}
         onClose={() => setSheetOpen(false)}
-        title={`${startLessonNo}-dars mavzusi`}
+        title="Dars mavzusi"
       >
         <form class="start-lesson-form" onSubmit={handleStartLessonSubmit}>
           <input

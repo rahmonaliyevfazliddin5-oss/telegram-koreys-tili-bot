@@ -9,18 +9,18 @@ from app.models.lesson import Lesson
 from app.models.lesson_absence import LessonAbsence
 from app.models.grade import Grade
 from app.models.attendance import AttendanceMark
-from app.services.time_service import get_tashkent_now, LESSON_1_END, LESSON_2_END
+from app.services.time_service import get_tashkent_now, LESSON_WINDOW_START, LESSON_WINDOW_END
 from app.services.cache_service import invalidate_all_caches
 from app.config import settings
 
 logger = logging.getLogger(__name__)
 
 
-def is_lesson_completed(lesson_date: date, lesson_no: int, now: Optional[datetime] = None) -> bool:
+def is_lesson_completed(lesson_date: date, lesson_no: int = 1, now: Optional[datetime] = None) -> bool:
     """
     Dars yakunlanganligini tekshiradi:
     - O'tgan kunlar doim yakunlangan
-    - Bugungi kun: 1-dars 12:00 dan keyin, 2-dars 20:00 dan keyin yakunlangan
+    - Bugungi kun: 16:00 dan 18:00 gacha oyna yopiq paytda yakunlangan (18:00 - 16:00 ochiq)
     - Kelajak kunlar: hali yakunlanmagan
     """
     if now is None:
@@ -30,10 +30,7 @@ def is_lesson_completed(lesson_date: date, lesson_no: int, now: Optional[datetim
         return True
     if lesson_date == today:
         current_time = now.time()
-        if lesson_no == 1:
-            return current_time >= LESSON_1_END
-        elif lesson_no == 2:
-            return current_time >= LESSON_2_END
+        return LESSON_WINDOW_END <= current_time < LESSON_WINDOW_START
     return False
 
 
@@ -61,18 +58,12 @@ async def finalize_lesson(db: AsyncSession, lesson_id: int, now: Optional[dateti
         return 0
 
     lesson_no = lesson.lesson_no
-    # Shu darsga biriktirilgan slots:
-    # 1-dars: [1, 3]
-    # 2-dars: [2, 3]
-    # E'tibor bering: NULL (belgilanmagan) o'quvchilar hech qachon qoldirgan hisoblanmaydi!
-    allowed_slots = [1, 3] if lesson_no == 1 else [2, 3]
-
-    # Dars boshlangan paytda mavjud bo'lgan o'quvchilar
+    # Endi 1-dars / 2-dars ajratilmaydi: barcha darsga biriktirilgan (1, 2, 3) o'quvchilar tekshiriladi
     stmt = (
         select(Student)
         .where(
             and_(
-                Student.lesson_slots.in_(allowed_slots),
+                Student.lesson_slots.in_([1, 2, 3]),
                 Student.created_at <= lesson.started_at
             )
         )

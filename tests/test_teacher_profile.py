@@ -71,7 +71,7 @@ async def test_teacher_profile_workdays_no_weekends(mock_admin):
         day_20 = next(d for d in data["workdays"] if d["date"] == "2026-11-20")
         assert day_20["has_lessons"] is True
         assert len(day_20["lessons"]) == 1
-        assert "1-dars 07:00 — Koreys tili kirish" in day_20["lessons"][0]["display"]
+        assert "Dars 18:00 — Koreys tili kirish" in day_20["lessons"][0]["display"]
 
         # Boshqa dars o'tilmagan kun
         day_empty = next(d for d in data["workdays"] if d["date"] == "2026-11-19")

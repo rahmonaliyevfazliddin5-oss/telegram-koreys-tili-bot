@@ -60,7 +60,7 @@ export function Grading({ lesson: initialLesson = 1 }) {
   const [newLastName, setNewLastName] = useState("");
   const [newGrade, setNewGrade] = useState("");
   const [newParentPhone, setNewParentPhone] = useState("");
-  const [newLessonSlots, setNewLessonSlots] = useState(Number(initialLesson) || 1);
+  const [newLessonSlots, setNewLessonSlots] = useState(3);
   const [isAddingStudent, setIsAddingStudent] = useState(false);
 
   // Status obunasi
@@ -519,39 +519,12 @@ export function Grading({ lesson: initialLesson = 1 }) {
           }}
         />
 
-        {/* Dars tanlash va hisob qatori (B5) */}
+        {/* Dars vaqti va hisob qatori (B5) */}
         <div class="grading-controls-row">
           <div class="grading-lesson-pills">
-            <button
-              type="button"
-              class={`grading-lesson-pill ${activeLesson === 1 ? "active" : ""}`}
-              onClick={() => {
-                if (activeLesson === 1) return;
-                if (hasChanges) {
-                  showToast("Avval o'zgarishlarni saqlang", "warn");
-                  return;
-                }
-                setActiveLesson(1);
-                setExpandedStudentId(null);
-              }}
-            >
-              1-dars
-            </button>
-            <button
-              type="button"
-              class={`grading-lesson-pill ${activeLesson === 2 ? "active" : ""}`}
-              onClick={() => {
-                if (activeLesson === 2) return;
-                if (hasChanges) {
-                  showToast("Avval o'zgarishlarni saqlang", "warn");
-                  return;
-                }
-                setActiveLesson(2);
-                setExpandedStudentId(null);
-              }}
-            >
-              2-dars
-            </button>
+            <span class="grading-lesson-pill active" style={{ cursor: "default" }}>
+              Dars (18:00 - 16:00)
+            </span>
           </div>
 
           <span class="grading-count-chip">
@@ -731,9 +704,6 @@ export function Grading({ lesson: initialLesson = 1 }) {
                       <span class="grading-student-name">
                         {formatName(student.last_name, student.first_name)}
                       </span>
-                      {student.lesson_slots === null && (
-                        <span class="slot-badge-chip slot-badge-unset" title="Dars belgilanmagan">?</span>
-                      )}
                     </div>
                   </div>
 
@@ -873,7 +843,7 @@ export function Grading({ lesson: initialLesson = 1 }) {
       <Sheet
         isOpen={startLessonSheetOpen}
         onClose={() => setStartLessonSheetOpen(false)}
-        title={`${activeLesson}-dars mavzusi`}
+        title="Dars mavzusi"
       >
         <form class="start-lesson-form" onSubmit={handleStartLesson}>
           <input
@@ -994,33 +964,6 @@ export function Grading({ lesson: initialLesson = 1 }) {
               value={newParentPhone}
               onInput={(e) => setNewParentPhone(e.target.value)}
             />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Qaysi darsga *</label>
-            <div class="slot-selection-chips">
-              <button
-                type="button"
-                class={`slot-select-btn ${newLessonSlots === 1 ? "active" : ""}`}
-                onClick={() => setNewLessonSlots(1)}
-              >
-                1-dars
-              </button>
-              <button
-                type="button"
-                class={`slot-select-btn ${newLessonSlots === 2 ? "active" : ""}`}
-                onClick={() => setNewLessonSlots(2)}
-              >
-                2-dars
-              </button>
-              <button
-                type="button"
-                class={`slot-select-btn ${newLessonSlots === 3 ? "active" : ""}`}
-                onClick={() => setNewLessonSlots(3)}
-              >
-                Ikkalasi
-              </button>
-            </div>
           </div>
 
           <button

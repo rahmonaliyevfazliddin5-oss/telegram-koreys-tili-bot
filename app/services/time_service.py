@@ -7,13 +7,16 @@ from app.config import settings
 
 TASHKENT_TZ = zoneinfo.ZoneInfo("Asia/Tashkent")
 
-LESSON_1_TIME = time(7, 0)
-LESSON_1_START = time(7, 0)
-LESSON_1_END = time(13, 0)
+LESSON_WINDOW_START = time(18, 0)
+LESSON_WINDOW_END = time(16, 0)
 
-LESSON_2_TIME = time(15, 45)
-LESSON_2_START = time(15, 30)
-LESSON_2_END = time(20, 0)
+LESSON_1_TIME = time(18, 0)
+LESSON_1_START = time(18, 0)
+LESSON_1_END = time(16, 0)
+
+LESSON_2_TIME = time(18, 0)
+LESSON_2_START = time(18, 0)
+LESSON_2_END = time(16, 0)
 
 
 def is_force_open() -> bool:
@@ -22,7 +25,12 @@ def is_force_open() -> bool:
         return True
     if "pytest" in sys.modules:
         return False
-    return getattr(settings, "FORCE_LESSONS_OPEN", True)
+    return getattr(settings, "FORCE_LESSONS_OPEN", False)
+
+
+def is_time_in_lesson_window(check_time: time) -> bool:
+    """18:00 dan 16:00 gacha (22 soat) ochiq, 16:00 dan 18:00 gacha (2 soat) yopiq."""
+    return check_time >= LESSON_WINDOW_START or check_time < LESSON_WINDOW_END
 
 
 def get_tashkent_now() -> datetime:
@@ -40,18 +48,15 @@ def is_weekend(d: Optional[date] = None) -> bool:
 
 
 def is_lesson_window_open(
-    lesson: int,
+    lesson: int = 1,
     target_date: Optional[date] = None,
     target_time: Optional[time] = None,
     now: Optional[datetime] = None
 ) -> bool:
     """
-    Muayyan dars va sana uchun davomat/baho oynasi ochiqligini tekshiradi.
-    Faqat joriy ish kunida va belgilangan vaqt oralig'ida ochiq bo'ladi:
-    - 1-dars: 07:00 - 12:00
-    - 2-dars: 15:30 - 20:00
+    Dars va sana uchun davomat/baho oynasi ochiqligini tekshiradi.
+    Yagona 22 soatlik oyna: 18:00 dan keyingi kun 16:00 gacha ochiq (16:00 - 18:00 oralig'i yopiq).
     Shanba va yakshanba doim yopiq.
-    is_force_open() True bo'lsa (jonli test rejimida), barcha darslar doim ochiq bo'ladi.
     """
     if is_force_open():
         return True
@@ -64,11 +69,10 @@ def is_lesson_window_open(
     if check_date != current_now.date() or is_weekend(check_date):
         return False
 
-    if lesson == 1:
-        return LESSON_1_START <= check_time < LESSON_1_END
-    elif lesson == 2:
-        return LESSON_2_START <= check_time < LESSON_2_END
-    return False
+    if lesson not in (1, 2):
+        return False
+
+    return is_time_in_lesson_window(check_time)
 
 
 def is_exam_window_open(
@@ -78,9 +82,8 @@ def is_exam_window_open(
 ) -> bool:
     """
     Imtihon ochish va baholash oynasini tekshiradi:
-    - 07:00 dan 13:00 gacha OCHIQ
-    - 15:30 dan 20:00 gacha OCHIQ
-    - Boshqa vaqtlarda YOPIQ
+    - 18:00 dan 16:00 gacha (22 soat) OCHIQ
+    - 16:00 dan 18:00 gacha YOPIQ
     - Shanba va yakshanba kunlari YOPIQ
     """
     if is_force_open():
@@ -93,14 +96,12 @@ def is_exam_window_open(
     if check_date != current_now.date() or is_weekend(check_date):
         return False
 
-    is_window_1 = LESSON_1_START <= check_time < LESSON_1_END
-    is_window_2 = LESSON_2_START <= check_time < LESSON_2_END
-    return is_window_1 or is_window_2
+    return is_time_in_lesson_window(check_time)
 
 
 def get_lesson_window_status(now: Optional[datetime] = None) -> Dict[str, Any]:
     """
-    Toshkent vaqti bo'yicha joriy holat, dars vaqtlari va oyna holatini qaytaradi.
+    Toshkent vaqti bo'yicha joriy holat, dars vaqti (18:00 - 16:00) va oyna holatini qaytaradi.
     """
     if now is None:
         now = get_tashkent_now()
@@ -112,14 +113,12 @@ def get_lesson_window_status(now: Optional[datetime] = None) -> Dict[str, Any]:
     force_open = is_force_open()
 
     if force_open:
-        lesson1_open = True
-        lesson2_open = True
+        window_open = True
         weekend = False
     else:
-        lesson1_open = (not weekend) and (LESSON_1_START <= current_time_obj < LESSON_1_END)
-        lesson2_open = (not weekend) and (LESSON_2_START <= current_time_obj < LESSON_2_END)
+        window_open = (not weekend) and is_time_in_lesson_window(current_time_obj)
 
-    active_lesson = 1 if lesson1_open else (2 if lesson2_open else None)
+    active_lesson = 1 if window_open else None
 
     return {
         "server_time": now.isoformat(),
@@ -127,21 +126,21 @@ def get_lesson_window_status(now: Optional[datetime] = None) -> Dict[str, Any]:
         "current_time": now.strftime("%H:%M"),
         "is_weekend": weekend,
         "active_lesson": active_lesson,
-        "lesson1_open": lesson1_open,
-        "lesson2_open": lesson2_open,
-        "is_any_window_open": lesson1_open or lesson2_open,
+        "lesson1_open": window_open,
+        "lesson2_open": window_open,
+        "is_any_window_open": window_open,
         "lesson_1": {
             "lesson": 1,
             "time": LESSON_1_TIME.strftime("%H:%M"),
-            "window_start": LESSON_1_START.strftime("%H:%M"),
-            "window_end": LESSON_1_END.strftime("%H:%M"),
-            "is_open": lesson1_open
+            "window_start": LESSON_WINDOW_START.strftime("%H:%M"),
+            "window_end": LESSON_WINDOW_END.strftime("%H:%M"),
+            "is_open": window_open
         },
         "lesson_2": {
             "lesson": 2,
             "time": LESSON_2_TIME.strftime("%H:%M"),
-            "window_start": LESSON_2_START.strftime("%H:%M"),
-            "window_end": LESSON_2_END.strftime("%H:%M"),
-            "is_open": lesson2_open
+            "window_start": LESSON_WINDOW_START.strftime("%H:%M"),
+            "window_end": LESSON_WINDOW_END.strftime("%H:%M"),
+            "is_open": window_open
         }
     }
